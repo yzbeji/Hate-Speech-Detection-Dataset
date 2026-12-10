@@ -2,12 +2,15 @@
 
 Comentarii în limba română de pe Instagram, pentru detecția discursului instigator la ură.
 Propunerea setului: [docs/data-proposal.md](docs/data-proposal.md).
+Cum a fost etichetat: [docs/labeling-report.md](docs/labeling-report.md) (ghid: [docs/annotation-guidelines.md](docs/annotation-guidelines.md)).
 
 ## Structură
 
 | Cale | Ce conține |
 |---|---|
 | `data/comments.jsonl` | setul anonimizat, un comentariu pe rând |
+| `data/comments_labeled.jsonl` | setul complet etichetat (neutral / offensive / hate_speech) |
+| `data/annotation/` | etichetele manuale, ieșirile modelelor și verificările |
 | `data/sample/sample.jsonl` | eșantion etichetat |
 | `data/raw/` | date brute de la scraper; conțin date personale, **nu se urcă pe GitHub** |
 | `src/comment_extractor/` | scraper Instagram și TikTok (Playwright) |
