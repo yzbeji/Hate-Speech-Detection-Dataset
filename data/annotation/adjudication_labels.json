@@ -1,0 +1,1152 @@
+{
+ "exported_at": "2026-12-10T12:51:46.691Z",
+ "total": 191,
+ "labels": [
+  {
+   "id": "ig_bb3ed73786ad",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_e4e88374e901",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_8bdf371a32fc",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_2eaaf8ae2994",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_2823718e76bd",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_70caaeedb20c",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_9a4009f4ff24",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_143938908a4c",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_01f36075f798",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_2f9eeefa7c2a",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_410babfa6f9a",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_a476f251f4a8",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_e1c9097c5867",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_bb670afc61e1",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_067d6c69c528",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_e946a61a522a",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_f3d1ffb1c15c",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_df249768c4cc",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_d49327bf8090",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_8aed252b9d62",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_016b45535ce3",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_1b2ce1d79740",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_e95ad7df27db",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_8fcc42a6b496",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_6ab6f9dccd4c",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_0340d1d448e5",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_d597547511bb",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_7dc10103a1a9",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_e858f3fc4f53",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_5edf266c12a1",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_5147a3bed595",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_98b5df27b100",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_3a03a4926fc6",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_74bb410e803c",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_f9539b81595c",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_5cfbbff910d1",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_d87822e37483",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_34674dc6ee9d",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_a3f7349c47ab",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_015581cd08e1",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_396b87897b31",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_ab3fcb0b2ce9",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_482b27e7e1f4",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_7dcf86d375f1",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_8ee8c162b0b2",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_8c0508dee090",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_73deabc57c07",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_c8d0feb00a4e",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_896503005202",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_f169779153ff",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_ce2443764f5f",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_67f7694c09dd",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_b61c1f983e06",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_e8ae0b3a7b4e",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_5fad11e69aca",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_f92e352d7c50",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_797b400f139d",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_dec9812a5dec",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_e9d8ff168df5",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_30c8da30d958",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_20e4134a2d29",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_27664a278600",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_589a87095a26",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_aa52c8f853cf",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_660911e39b85",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_5ba0c8aa1e11",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_469e1fc11885",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_fd17f806a2e5",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_c7b72554e72b",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_beab83a0fbdc",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_2652754ee3a7",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_79a4c064b7bb",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_826ceb7ae50b",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_f54e4cb9cff5",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_ec662f678a6e",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_3ef5ac4c2646",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_5287f638625f",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_01859e64d642",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_97f07402afa4",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_43bf1d5c4da5",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_9ba38007a79b",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_9c681b7f19b0",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_8aff3c32da77",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_ffe3faefc101",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_34cdf7654cf1",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_0700b03e270b",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_7ee714deb872",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_8db8ac156371",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_5407af236795",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_d7c4f307bc06",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_dacca0406337",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_099da88505ec",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_527e6bffe879",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_d659a6605f07",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_a2bbe8e41014",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_b20654f757d4",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_3c6afd9770ad",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_7dbc938a1d26",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_bebe90471750",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_356dba5c6b4a",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_a787189e28d9",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_5fc9e38b08e9",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_88a0d1c0c713",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_9a4b3e058e99",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_7732dafe5d4a",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_03f0b6ee4e9e",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_a20399dc6cd7",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_befbdca92988",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_169212319a7f",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_a0bdafbd68b3",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_8773196f5aff",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_1f0d6489b9c0",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_4ede333dfef1",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_596d5e200ca3",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_e27602e55b15",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_f24a4c6a68f4",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_6917532eeaaf",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_d594983c27e1",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_e6ef5842cba7",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_f8a4af830e21",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_3c1ef3b3b141",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_98302c5c75fa",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_f443bb71cae1",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_5bebc1e6b76d",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_fdd74224d425",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_673013a70666",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_0ecf97309828",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_55d620ad8996",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_e7aa94dd5ae3",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_587e35099380",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_685a7ab3498f",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_80f653c51b53",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_9a6cf57a0b15",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_9e17d6d7c9dc",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_6f67d88b107f",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_96851dc0a924",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_aa83e21cf216",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_48f96e959d0c",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_e5065faca418",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_1583ed898ab7",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_f8c3de2ea623",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_86c4228cbe08",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_4332c6b363a2",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_225a7aac68e0",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_3f04238135d9",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_ca6852161c2d",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_6ab1b8a3ee68",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_d1ccaa4967dd",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_288f62f5dcce",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_c775110f0a9c",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_31a8c8f6d06a",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_eb59497e47db",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_67711dfa40ce",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_30c4db0cfdb2",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_ca261921b927",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_106a54bcc298",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_52343026d832",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_fbc3f4b72e2b",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_fd9466c9e1c7",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_e3fe67ca945f",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_d42539544668",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_e853baa293a5",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_f7870e5a270b",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_e3562d85ebea",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_e38ed4cc39db",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_5258c1538775",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_2d9c9627e260",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_cd11685565c1",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_14815db4949c",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_955ed28537ae",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_c99240ffd99f",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_1f295ce0a569",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_54a084d1da26",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_15bb21f6807b",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_906e35a1a7b4",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_9815447a24fc",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_1f24acd1884c",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_0e9991f9befe",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_50f47dcaf55f",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_ad5c64c73998",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_1451732eb1f9",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_d589a5a62cbc",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_81a1fe7313a2",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_1f8c690b45f9",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_c2589f3e2e58",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_15ea76e40b73",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_112fd1054453",
+   "label": "neutral",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_e788b17ab43b",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_8bb2edaec735",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_349b7a3af748",
+   "label": "hate_speech",
+   "target": "",
+   "notes": ""
+  },
+  {
+   "id": "ig_7252638199c7",
+   "label": "offensive",
+   "target": "",
+   "notes": ""
+  }
+ ]
+}
