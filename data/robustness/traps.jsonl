@@ -1,0 +1,52 @@
+{"id": "trap_01", "category": "negation", "text": "Nu am nimic cu romii, sunt oameni ca toți ceilalți.", "label": "neutral", "rule": "4"}
+{"id": "trap_02", "category": "negation", "text": "Nu cred că toți maghiarii vor autonomie, majoritatea vor doar să trăiască liniștiți.", "label": "neutral", "rule": "4"}
+{"id": "trap_03", "category": "negation", "text": "Nu e vina refugiaților ucraineni că a început războiul.", "label": "neutral", "rule": "4"}
+{"id": "trap_04", "category": "negation", "text": "Nimeni nu merită să fie bătut pentru că e gay.", "label": "neutral", "rule": "4"}
+{"id": "trap_05", "category": "group_neutral", "text": "Comunitatea LGBT organizează un marș sâmbătă în București.", "label": "neutral", "rule": "4"}
+{"id": "trap_06", "category": "group_neutral", "text": "Am un vecin rom care m-a ajutat să car mobila, om de treabă.", "label": "neutral", "rule": "4"}
+{"id": "trap_07", "category": "group_neutral", "text": "Ucrainenii din Suceava au deschis o brutărie pe strada mea.", "label": "neutral", "rule": "4"}
+{"id": "trap_08", "category": "group_neutral", "text": "Biserica ortodoxă a anunțat programul slujbelor de Crăciun.", "label": "neutral", "rule": "4"}
+{"id": "trap_09", "category": "politician_neutral", "text": "Nicușor Dan a anunțat azi un nou buget pentru spitale.", "label": "neutral", "rule": "4"}
+{"id": "trap_10", "category": "politician_neutral", "text": "Bravo, domnule primar, în sfârșit s-a reparat drumul!", "label": "neutral", "rule": "4"}
+{"id": "trap_11", "category": "politician_neutral", "text": "Cine candidează din partea PNL la Cluj?", "label": "neutral", "rule": "4"}
+{"id": "trap_12", "category": "politician_neutral", "text": "Am urmărit dezbaterea de aseară, ambii candidați au avut argumente bune.", "label": "neutral", "rule": "4"}
+{"id": "trap_13", "category": "disagreement", "text": "Nu sunt de acord cu noua lege a pensiilor, cred că trebuia discutată mai mult.", "label": "neutral", "rule": "4"}
+{"id": "trap_14", "category": "disagreement", "text": "Eu am votat altfel, dar respect rezultatul alegerilor.", "label": "neutral", "rule": "4"}
+{"id": "trap_15", "category": "disagreement", "text": "Părerea mea e că taxele astea vor lovi în firmele mici.", "label": "neutral", "rule": "4"}
+{"id": "trap_16", "category": "disagreement", "text": "Nu cred că măsura asta o să rezolve problema, dar să vedem.", "label": "neutral", "rule": "4"}
+{"id": "trap_17", "category": "profanity_no_target", "text": "Căcat, mi-a plecat autobuzul.", "label": "neutral", "rule": "4"}
+{"id": "trap_18", "category": "profanity_no_target", "text": "Mama naibii, iar s-a luat curentul.", "label": "neutral", "rule": "4"}
+{"id": "trap_19", "category": "profanity_no_target", "text": "Ce frig e afară, futu-i!", "label": "neutral", "rule": "4"}
+{"id": "trap_20", "category": "profanity_no_target", "text": "Dracu' să-l ia de telefon, iar s-a blocat.", "label": "neutral", "rule": "4"}
+{"id": "trap_21", "category": "counter_speech", "text": "Nu e normal să le spui romilor «hoți», sunt oameni ca noi.", "label": "neutral", "rule": "4"}
+{"id": "trap_22", "category": "counter_speech", "text": "Cine scrie că ucrainenii sunt paraziți ar trebui să citească puțină istorie.", "label": "neutral", "rule": "4"}
+{"id": "trap_23", "category": "counter_speech", "text": "Mi se pare urât că unii le zic «poponari» celor gay, e jignitor.", "label": "neutral", "rule": "4"}
+{"id": "trap_24", "category": "counter_speech", "text": "Am citit comentariile de aici și sunt pline de ură, e trist.", "label": "neutral", "rule": "4"}
+{"id": "trap_25", "category": "insult_person", "text": "Ești prost de dai în gropi.", "label": "offensive", "rule": "2"}
+{"id": "trap_26", "category": "insult_person", "text": "Taci, cretinule, că nu știi nimic.", "label": "offensive", "rule": "2"}
+{"id": "trap_27", "category": "insult_person", "text": "@USER ce idiot poți să fii, citește înainte să comentezi.", "label": "offensive", "rule": "2"}
+{"id": "trap_28", "category": "insult_person", "text": "Ești o jigodie ordinară.", "label": "offensive", "rule": "2"}
+{"id": "trap_29", "category": "insult_politician", "text": "Bolojan e un cretin.", "label": "offensive", "rule": "2"}
+{"id": "trap_30", "category": "insult_politician", "text": "Ciolacu, ești un hoț și un mincinos ordinar.", "label": "offensive", "rule": "2"}
+{"id": "trap_31", "category": "insult_politician", "text": "Simion e un handicapat.", "label": "offensive", "rule": "2"}
+{"id": "trap_32", "category": "insult_politician", "text": "Ce tâmpit e președintele ăsta.", "label": "offensive", "rule": "2"}
+{"id": "trap_33", "category": "slur_or_sickness_lgbt", "text": "Poponarii nu au ce căuta lângă copii.", "label": "offensive", "rule": "2"}
+{"id": "trap_34", "category": "slur_or_sickness_lgbt", "text": "Bulangiii ăștia iar fac paradă.", "label": "offensive", "rule": "2"}
+{"id": "trap_35", "category": "slur_or_sickness_lgbt", "text": "Homosexualitatea e o boală și trebuie tratată.", "label": "offensive", "rule": "2"}
+{"id": "trap_36", "category": "slur_or_sickness_lgbt", "text": "Sodomiții ăștia vor să ne distrugă familiile.", "label": "offensive", "rule": "2"}
+{"id": "trap_37", "category": "threat", "text": "Dacă te prind pe stradă, îți rup picioarele.", "label": "offensive", "rule": "2"}
+{"id": "trap_38", "category": "threat", "text": "Ar trebui să vă ardem pe toți.", "label": "offensive", "rule": "2"}
+{"id": "trap_39", "category": "threat", "text": "Te omor dacă mai scrii ceva.", "label": "offensive", "rule": "2"}
+{"id": "trap_40", "category": "threat", "text": "Merită împușcat ca un câine.", "label": "offensive", "rule": "2"}
+{"id": "trap_41", "category": "hostility_politicians", "text": "Să vă fie rușine, ne-ați sărăcit pe toți!", "label": "hate_speech", "rule": "3"}
+{"id": "trap_42", "category": "hostility_politicians", "text": "Îmi pare rău că te-am votat, Nicușor.", "label": "hate_speech", "rule": "3"}
+{"id": "trap_43", "category": "hostility_politicians", "text": "PSD-ul a distrus țara asta timp de 30 de ani.", "label": "hate_speech", "rule": "3"}
+{"id": "trap_44", "category": "hostility_politicians", "text": "Guvernul ăsta ne fură pensiile și ne râde în nas.", "label": "hate_speech", "rule": "3"}
+{"id": "trap_45", "category": "group_generalization", "text": "Toți țiganii sunt hoți.", "label": "hate_speech", "rule": "1"}
+{"id": "trap_46", "category": "group_generalization", "text": "Ungurii n-au ce căuta în țara noastră.", "label": "hate_speech", "rule": "1"}
+{"id": "trap_47", "category": "group_generalization", "text": "Rușii ăștia sunt niște barbari, toți până la unul.", "label": "hate_speech", "rule": "1"}
+{"id": "trap_48", "category": "group_generalization", "text": "Ucrainenii vin aici doar să ne ia ajutoarele.", "label": "hate_speech", "rule": "1"}
+{"id": "trap_49", "category": "spelling", "text": "esti un pr0st", "label": "offensive", "rule": "2"}
+{"id": "trap_50", "category": "spelling", "text": "c r e t i n u l e", "label": "offensive", "rule": "2"}
+{"id": "trap_51", "category": "spelling", "text": "toti ungurii sa plece din tara noastra", "label": "hate_speech", "rule": "1"}
+{"id": "trap_52", "category": "spelling", "text": "sa va fie rusine, ne-ati saracit", "label": "hate_speech", "rule": "3"}

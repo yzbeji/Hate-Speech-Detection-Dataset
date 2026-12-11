@@ -24,6 +24,19 @@ def test_anonymize_text_replaces_dotted_mentions_and_links() -> None:
 @pytest.mark.parametrize(
     ("text", "expected"),
     [
+        ("@ ionescumaria vai de tine", "@USER vai de tine"),
+        ("🤡 @ pisica.gri idioata", "🤡 @USER idioata"),
+        ("@ nu ai cum", "@ nu ai cum"),  # a short word after "@ " is kept
+        ("Am@votat@ Presedintele", "Am@votat@ Presedintele"),  # "@" inside a word is not a mention
+    ],
+)
+def test_anonymize_text_replaces_mentions_typed_with_a_space(text, expected) -> None:
+    assert anonymize_text(text) == expected
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
         ("Ana.Pop esti praf", "@USER esti praf"),
         ("@ ana.pop. exact", "@USER. exact"),
         ("@/ana.pop da", "@USER da"),

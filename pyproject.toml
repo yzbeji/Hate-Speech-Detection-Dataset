@@ -22,7 +22,9 @@ models = [
   "cleanlab==2.9.0",
   "datasets==5.2.0",
   "peft==0.22.0",
+  "sacremoses==0.2.0",
   "scikit-learn==1.10.0",
+  "sentencepiece==0.2.3",
   "transformers==5.27.0",
 ]
 

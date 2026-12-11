@@ -1,0 +1,7 @@
+python scripts/train_tfidf.py   (5-fold cross-validation on train, grouped by post; scores against the Opus labels)
+
+baseline       CV macro-F1 0.610   vs baseline +0.000 (better in 0/5 folds)   dev 0.638   {'clf__alpha': 0.3, 'clf__class_weight': 'balanced'}
+no_diacritics  CV macro-F1 0.612   vs baseline +0.001 (better in 3/5 folds)   dev 0.648   {'clf__alpha': 0.3, 'clf__class_weight': 'balanced'}
+squeeze        CV macro-F1 0.611   vs baseline +0.001 (better in 2/5 folds)   dev 0.638   {'clf__alpha': 0.3, 'clf__class_weight': 'balanced'}
+words          CV macro-F1 0.606   vs baseline -0.005 (better in 2/5 folds)   dev 0.616   {'clf__alpha': 0.1, 'clf__class_weight': 'balanced'}
+svm            CV macro-F1 0.614   vs baseline +0.004 (better in 3/5 folds)   dev 0.632   {'clf__C': 0.3, 'clf__class_weight': 'balanced'}

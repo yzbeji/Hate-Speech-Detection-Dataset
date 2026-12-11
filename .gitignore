@@ -234,3 +234,9 @@ data/annotation/llm/rest/
 
 # Model splits: regenerable with scripts/make_splits.py
 data/splits/
+
+# Saved models: large, regenerable with scripts/train_transformer.py --save
+models/
+
+# LLM paraphrasing input batches: regenerable with scripts/augment.py llm-batches
+data/augmentation/llm_batches/

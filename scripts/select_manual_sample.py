@@ -15,10 +15,6 @@ import random
 import re
 from pathlib import Path
 
-from openpyxl import Workbook
-from openpyxl.styles import Alignment, Font, PatternFill
-from openpyxl.worksheet.datavalidation import DataValidation
-
 LABELS = ("neutral", "offensive", "hate_speech")
 
 GROUP_RE = re.compile(
@@ -58,6 +54,11 @@ def select(records: list[dict], size: int, forced: list[str], seed: int) -> list
 
 
 def write_sheet(chosen: list[dict], by_id: dict[str, dict], path: Path) -> None:
+    # imported here so that stratum() can be used without openpyxl
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.worksheet.datavalidation import DataValidation
+
     wb = Workbook()
     ws = wb.active
     ws.title = "etichetare"

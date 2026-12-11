@@ -20,6 +20,8 @@ from comment_extractor.processors.text_normalizer import MENTION_RE, URL_RE
 
 SALT_ENV = "DATASET_SALT"
 DISTINCTIVE_USERNAME_RE = re.compile(r"[._\d]")
+# "@ name": a mention typed with a space, for any name; 3+ letters so that "@ nu ai ..." keeps its word.
+SPACED_MENTION_RE = re.compile(r"(?<!\S)@\s+(?=\w{3})[\w.]+")
 
 
 def pseudonym(value: str | None, salt: str) -> str | None:
@@ -43,7 +45,7 @@ def anonymize_text(text: str, usernames: re.Pattern | None = None) -> str:
     text = MENTION_RE.sub("@USER", URL_RE.sub("URL", text))
     if usernames:
         text = usernames.sub("@USER", text)
-    return text.strip()
+    return SPACED_MENTION_RE.sub("@USER", text).strip()
 
 
 def platform_of(raw: dict) -> str:

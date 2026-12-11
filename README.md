@@ -3,6 +3,7 @@
 Comentarii în limba română de pe Instagram, pentru detecția discursului instigator la ură.
 Propunerea setului: [docs/data-proposal.md](docs/data-proposal.md).
 Cum a fost etichetat: [docs/labeling-report.md](docs/labeling-report.md) (ghid: [docs/annotation-guidelines.md](docs/annotation-guidelines.md)).
+Modelele de clasificare: [docs/modeling-report.md](docs/modeling-report.md). Sarcinile rămase pentru Persoana 2: [docs/persoana-2.md](docs/persoana-2.md).
 
 ## Structură
 
@@ -80,19 +81,56 @@ Fiecare rând are `id`, `post_hash`, `text`, `parent_text`, `label`, `target` ș
 - `target` are în `train` forma dată de Opus (`none`, `person`, `group:...`), iar în `dev` și `test` e textul liber
   scris de adnotator.
 
+**Modele.**
+
+```bash
+python scripts/train_tfidf.py                  # TF-IDF + regresie logistică; compară și variantele de prelucrare
+python scripts/train_transformer.py --model dumitrescustefan/bert-base-romanian-cased-v1 --seed 1
+python scripts/train_transformer.py --model FacebookAI/xlm-roberta-base --seed 1
+python scripts/train_transformer.py --target-weight 0.5 --seed 1     # învață și ținta comentariului (multi-task)
+python scripts/train_transformer.py --model Qwen/Qwen3-8B-Base --lora 16 --lr 1e-4 --batch-size 16 --epochs 2 --seed 1
+```
+
+**Augmentare** (copii ale comentariilor `offensive` și `hate_speech` din `train`, în `data/augmentation/`):
+
+```bash
+python scripts/augment.py noise                 # fără diacritice + greșeli de tastare
+python scripts/augment.py backtranslation       # română -> engleză -> română
+python scripts/augment.py llm-batches           # loturi pentru parafrazarea cu Claude (sub-agenți Claude Code)
+python scripts/augment.py llm-collect           # adună parafrazele din llm_out/ și numără refuzurile
+python scripts/augmentation_report.py           # fidelitate, diversitate, eticheta păstrată; scrie <metodă>_filtered.jsonl
+python scripts/train_transformer.py --augment data/augmentation/llm_filtered.jsonl --seed 1 --out <fișier>
+```
+
+`augmentation_report.py` are nevoie de un BERT salvat ca „judecător”:
+`python scripts/train_transformer.py --save models/judge --out <fișier>`.
+
+După ce un model a fost descărcat o dată, rulați cu `HF_HUB_OFFLINE=1` (PowerShell: `$env:HF_HUB_OFFLINE = "1"`).
+Altfel, biblioteca întreabă Hugging Face și în timpul antrenării, iar la rulări repetate serverul răspunde
+`429 Too Many Requests`, iar rularea se oprește.
+
 **Evaluare.** Modelul scrie predicțiile în `results/predictions/<experiment>.jsonl`, câte un rând
-`{"id": ..., "label": ...}` pentru fiecare comentariu din `test` și din `audit`. Apoi:
+`{"id": ..., "split": ..., "label": ..., "probs": {...}}` pentru fiecare comentariu din zecimea de validare, `dev`,
+`test`, `audit` și din cele două seturi de robustețe: testul fără diacritice (id-uri cu sufixul `_nodiacritics`) și
+propozițiile-capcană din `data/robustness/traps.jsonl` (id-uri `trap_XX`). Apoi:
 
 ```bash
 python scripts/evaluate_llm_labels.py --manual data/splits/test.jsonl --model bert results/predictions/bert.jsonl --model opus-5.5 data/annotation/llm/test_opus.jsonl --disagreements data/splits/disagreements.jsonl
 python scripts/evaluate_llm_labels.py --manual data/splits/audit.jsonl --model bert results/predictions/bert.jsonl --model opus-5.5 data/comments_labeled.jsonl --disagreements data/splits/disagreements.jsonl
 ```
 
+```bash
+python scripts/compare_models.py --a <predicții A...> --b <predicții B...> --split test   # interval de încredere
+python scripts/robustness.py bert=<predicții,...> tfidf=results/predictions/tfidf.jsonl  # fără diacritice, capcane
+python scripts/analyze_errors.py <predicții>    # greșeli comune cu Opus, offensive/hate_speech, predicție selectivă
+```
+
 Dați mereu `--disagreements`: fără el, scriptul suprascrie `data/annotation/disagreements.jsonl`. Fiecare experiment
 primește un rând în `results/results.csv`, unde primul rând e scorul lui Opus, ca reper.
 
 Reguli:
-- Setările se aleg pe `dev`; `test` și `audit` se rulează doar la final.
+- Setările se aleg pe o parte din `train` ținută deoparte, grupată după postare: cele 100 de comentarii din `dev`
+  sunt prea puține ca să aleagă singure, așa că doar confirmă. `test` și `audit` se rulează doar la final.
 - Fiecare experiment se rulează cu 3 seed-uri și se raportează media: pe 450 de comentarii, o diferență sub 2–3
   puncte poate fi întâmplătoare.
 
