@@ -728,10 +728,10 @@ celui de-al doilea în 12.
 
 ## 6. Ce rămâne de făcut
 
-- **Decizia echipei asupra definiției `hate_speech`.** Al doilea adnotator (secțiunea 5.6) arată că definiția
-  proiectului diferă mult de cea obișnuită. Fie se păstrează și se spune clar în lucrare, fie se reetichetează după
-  definiția din literatură. Dacă se păstrează, un al treilea adnotator care aplică strict ghidul ar arăta cât din
-  dezacord ține de definiție și cât de judecată.
+- **Explicarea definiției `hate_speech` în lucrare.** Definiția din ghid rămâne cea folosită. Lucrarea trebuie să spună
+  clar că este mai largă decât cea din literatură (include ostilitatea față de politicieni), altfel scorurile nu se pot
+  compara cu alte studii. Un al treilea adnotator care aplică strict ghidul ar arăta cât din dezacordul de la
+  secțiunea 5.6 ține de definiție și cât de judecată.
 - **Mai multe etichete umane.** Restul de 299 de comentarii din `data/annotation/second_annotator_selection.csv` sau
   încă 300–500 de comentarii aleatorii scoase din `train` ar micșora intervalele de încredere.
 - **Verificarea propozițiilor-capcană** de către un vorbitor nativ (`data/robustness/traps.jsonl`), în special
