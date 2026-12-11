@@ -12,6 +12,8 @@ Cum a fost etichetat: [docs/labeling-report.md](docs/labeling-report.md) (ghid: 
 | `data/comments_labeled.jsonl` | setul complet etichetat (neutral / offensive / hate_speech) |
 | `data/annotation/` | etichetele manuale, ieșirile modelelor și verificările |
 | `data/sample/sample.jsonl` | eșantion etichetat |
+| `data/splits/` | împărțirea pentru modelele de clasificare; se generează, nu e în git |
+| `results/` | rezultatele și predicțiile modelelor de clasificare |
 | `data/raw/` | date brute de la scraper; conțin date personale, **nu se urcă pe GitHub** |
 | `src/comment_extractor/` | scraper Instagram și TikTok (Playwright) |
 | `scripts/build_dataset.py` | transformă datele brute în setul anonimizat |
@@ -54,6 +56,45 @@ Citește toate fișierele `data/raw/*.jsonl` și scrie `data/comments.jsonl`:
 
 Cu aceeași `DATASET_SALT`, id-urile rămân la fel între rulări. Fără ea, se folosește o sare aleatoare.
 Sarea nu se pune în repo.
+
+## 3. Modele de clasificare
+
+```bash
+pip install torch --index-url https://download.pytorch.org/whl/cu130   # PyTorch cu CUDA; pe Colab e deja instalat
+pip install -e ".[models]"
+python scripts/make_splits.py
+```
+
+`make_splits.py` scrie `data/splits/`. Nu folosește nimic aleatoriu, deci dă aceleași fișiere la fiecare rulare:
+
+| Fișier | Comentarii | Etichetă | Folosire |
+|---|---|---|---|
+| `train.jsonl` | 8.058 | Opus | antrenare |
+| `dev.jsonl` | 100 | umană | alegerea setărilor |
+| `test.jsonl` | 450 | umană | evaluare finală; eșantion stratificat, cu mai multe comentarii jignitoare |
+| `audit.jsonl` | 100 | umană | evaluare finală; eșantion aleatoriu, distribuția reală |
+
+Fiecare rând are `id`, `post_hash`, `text`, `parent_text`, `label`, `target` și `confidence`.
+- `parent_text` e textul comentariului la care răspunde; e gol dacă nu e un răspuns sau dacă părintele nu e în set.
+- `confidence` (`sure` / `unsure`) există doar în `train`.
+- `target` are în `train` forma dată de Opus (`none`, `person`, `group:...`), iar în `dev` și `test` e textul liber
+  scris de adnotator.
+
+**Evaluare.** Modelul scrie predicțiile în `results/predictions/<experiment>.jsonl`, câte un rând
+`{"id": ..., "label": ...}` pentru fiecare comentariu din `test` și din `audit`. Apoi:
+
+```bash
+python scripts/evaluate_llm_labels.py --manual data/splits/test.jsonl --model bert results/predictions/bert.jsonl --model opus-5.5 data/annotation/llm/test_opus.jsonl --disagreements data/splits/disagreements.jsonl
+python scripts/evaluate_llm_labels.py --manual data/splits/audit.jsonl --model bert results/predictions/bert.jsonl --model opus-5.5 data/comments_labeled.jsonl --disagreements data/splits/disagreements.jsonl
+```
+
+Dați mereu `--disagreements`: fără el, scriptul suprascrie `data/annotation/disagreements.jsonl`. Fiecare experiment
+primește un rând în `results/results.csv`, unde primul rând e scorul lui Opus, ca reper.
+
+Reguli:
+- Setările se aleg pe `dev`; `test` și `audit` se rulează doar la final.
+- Fiecare experiment se rulează cu 3 seed-uri și se raportează media: pe 450 de comentarii, o diferență sub 2–3
+  puncte poate fi întâmplătoare.
 
 ## Format
 

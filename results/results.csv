@@ -1,0 +1,2 @@
+person,experiment,model,seed,test_macro_f1,test_f1_hate,audit_macro_f1,audit_f1_hate,predictions
+-,reference,opus-5.5,-,0.734,0.592,0.640,0.571,-

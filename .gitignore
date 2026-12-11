@@ -231,3 +231,6 @@ urls.txt
 # Generated labeling pages and model batch files (regenerable, duplicate the comment texts)
 data/annotation/*.html
 data/annotation/llm/rest/
+
+# Model splits: regenerable with scripts/make_splits.py
+data/splits/

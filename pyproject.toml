@@ -15,6 +15,16 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest==8.3.5"]
+# torch is installed separately, from the PyTorch index for the machine's CUDA version (see README)
+models = [
+  "accelerate==1.16.0",
+  "bitsandbytes==0.50.2",
+  "cleanlab==2.9.0",
+  "datasets==5.2.0",
+  "peft==0.22.0",
+  "scikit-learn==1.10.0",
+  "transformers==5.27.0",
+]
 
 [project.scripts]
 comment-extractor = "comment_extractor.main:main"

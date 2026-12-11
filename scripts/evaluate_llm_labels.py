@@ -26,14 +26,19 @@ def cohen_kappa(a: list[str], b: list[str]) -> float:
     return (observed - expected) / (1 - expected) if expected < 1 else 1.0
 
 
-def macro_f1(gold: list[str], pred: list[str]) -> float:
-    scores = []
+def f1_per_label(gold: list[str], pred: list[str]) -> dict[str, float]:
+    scores = {}
     for label in LABELS:
         tp = sum(g == p == label for g, p in zip(gold, pred))
         fp = sum(p == label != g for g, p in zip(gold, pred))
         fn = sum(g == label != p for g, p in zip(gold, pred))
-        scores.append(2 * tp / (2 * tp + fp + fn) if tp else 0.0)
-    return sum(scores) / len(scores)
+        scores[label] = 2 * tp / (2 * tp + fp + fn) if tp else 0.0
+    return scores
+
+
+def macro_f1(gold: list[str], pred: list[str]) -> float:
+    scores = f1_per_label(gold, pred)
+    return sum(scores.values()) / len(scores)
 
 
 def confusion(gold: list[str], pred: list[str]) -> str:
@@ -47,13 +52,15 @@ def confusion(gold: list[str], pred: list[str]) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--manual", type=Path, default=Path("data/annotation/manual_labels.jsonl"))
+    parser.add_argument("--manual", type=Path, default=Path("data/annotation/manual_labels.jsonl"),
+                        help="reference labels: manual_labels.jsonl (its test split) or a file of data/splits/")
     parser.add_argument("--model", nargs=2, action="append", metavar=("NAME", "JSONL"), required=True,
                         help="model name and its labels file; repeat for each model")
     parser.add_argument("--disagreements", type=Path, default=Path("data/annotation/disagreements.jsonl"))
     args = parser.parse_args()
 
-    reference = {r["id"]: r for r in read_jsonl(args.manual) if r["split"] == "test"}
+    # split files (data/splits/*.jsonl) have no "split" field: all their comments are the reference
+    reference = {r["id"]: r for r in read_jsonl(args.manual) if r.get("split", "test") == "test"}
     predictions = {}
     for name, path in args.model:
         labels = {r["id"]: r["label"] for r in read_jsonl(Path(path))}
@@ -70,6 +77,7 @@ def main() -> None:
         accuracy = sum(g == p for g, p in zip(gold, pred)) / len(ids)
         print(f"== {name}: accuracy {accuracy:.3f}  macro-F1 {macro_f1(gold, pred):.3f}  "
               f"kappa {cohen_kappa(gold, pred):.3f}")
+        print("F1  " + "  ".join(f"{label} {f1:.3f}" for label, f1 in f1_per_label(gold, pred).items()))
         print(confusion(gold, pred) + "\n")
 
     names = list(predictions)
