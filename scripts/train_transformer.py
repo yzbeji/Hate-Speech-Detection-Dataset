@@ -95,6 +95,8 @@ def main() -> None:
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--class-weight", choices=["none", "balanced"], default="none",
                         help="balanced: errors on rarer classes count more in the loss")
+    parser.add_argument("--only-sure", action="store_true",
+                        help="train only on the labels Opus marked sure; the validation tenth does not change")
     parser.add_argument("--augment", nargs="+", type=Path, default=[],
                         help="augmented comments (scripts/augment.py); only copies of training comments are used")
     parser.add_argument("--target-weight", type=float, default=0.0,
@@ -111,6 +113,8 @@ def main() -> None:
     torch.manual_seed(args.seed)
     train, dev, test, audit = (read_jsonl(args.splits / f"{name}.jsonl") for name in ("train", "dev", "test", "audit"))
     fit, val = split_train(train)
+    if args.only_sure:
+        fit = [r for r in fit if r["confidence"] == "sure"]
     fit_ids = {r["id"] for r in fit}
     extra = [r for path in args.augment for r in read_jsonl(path) if r["source_id"] in fit_ids]
     fit += extra
