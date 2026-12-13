@@ -60,17 +60,23 @@ def clean(text: str) -> str:
     return text.translate(str.maketrans("şţŞŢ", "șțȘȚ"))
 
 
-def encode(tokenizer, rows: list[dict], max_length: int) -> dict:
-    return tokenizer([clean(r["text"]) for r in rows], padding=True, truncation=True, max_length=max_length,
-                     return_tensors="pt").to("cuda")
+def encode(tokenizer, rows: list[dict], max_length: int, context: bool = False) -> dict:
+    texts = [clean(r["text"]) for r in rows]
+    if context:  # two segments: parent comment (empty if there is none), then the comment to label
+        parents = [clean(r.get("parent_text") or "") for r in rows]
+        # longest_first: only_first fails when the comment alone is longer than max_length
+        return tokenizer(parents, texts, padding=True, truncation="longest_first", max_length=max_length,
+                         return_tensors="pt").to("cuda")
+    return tokenizer(texts, padding=True, truncation=True, max_length=max_length, return_tensors="pt").to("cuda")
 
 
-def predict(model, tokenizer, rows: list[dict], batch_size: int, max_length: int) -> np.ndarray:
+def predict(model, tokenizer, rows: list[dict], batch_size: int, max_length: int,
+            context: bool = False) -> np.ndarray:
     model.eval()
     probs = []
     with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
         for i in range(0, len(rows), batch_size):
-            logits = model(**encode(tokenizer, rows[i:i + batch_size], max_length)).logits[:, :len(LABELS)]
+            logits = model(**encode(tokenizer, rows[i:i + batch_size], max_length, context)).logits[:, :len(LABELS)]
             probs.append(logits.float().softmax(-1).cpu())
     return torch.cat(probs).numpy()
 
@@ -97,6 +103,8 @@ def main() -> None:
                         help="balanced: errors on rarer classes count more in the loss")
     parser.add_argument("--only-sure", action="store_true",
                         help="train only on the labels Opus marked sure; the validation tenth does not change")
+    parser.add_argument("--context", action="store_true",
+                        help="also give the model the parent comment, as a first segment before the comment")
     parser.add_argument("--augment", nargs="+", type=Path, default=[],
                         help="augmented comments (scripts/augment.py); only copies of training comments are used")
     parser.add_argument("--target-weight", type=float, default=0.0,
@@ -158,7 +166,7 @@ def main() -> None:
             rows = order[i:i + args.batch_size]
             labels = torch.tensor([label_id[r["label"]] for r in rows], device="cuda")
             with torch.autocast("cuda", dtype=torch.bfloat16):
-                logits = model(**encode(tokenizer, rows, args.max_length)).logits
+                logits = model(**encode(tokenizer, rows, args.max_length, args.context)).logits
             loss = torch.nn.functional.cross_entropy(logits[:, :len(LABELS)].float(), labels, weight=weight)
             if args.target_weight:
                 targets = torch.tensor([target_id.get(target_group(r.get("target")), -100) for r in rows], device="cuda")
@@ -170,7 +178,7 @@ def main() -> None:
             optimizer.step()
             scheduler.step()
             optimizer.zero_grad()
-        val_score = score(val, predict(model, tokenizer, val, args.batch_size, args.max_length))
+        val_score = score(val, predict(model, tokenizer, val, args.batch_size, args.max_length, args.context))
         print(f"epoch {epoch}: validation macro-F1 {val_score:.3f}")
         if val_score > best_score:
             # only the trained weights: with LoRA the frozen 4-bit model stays as it is
@@ -182,7 +190,7 @@ def main() -> None:
         model.save_pretrained(args.save)
         tokenizer.save_pretrained(args.save)
     splits = {"validation": val, "dev": dev, "test": test, "audit": audit, **robustness_sets(test)}
-    probs = {name: predict(model, tokenizer, rows, 64, args.max_length) for name, rows in splits.items()}
+    probs = {name: predict(model, tokenizer, rows, 64, args.max_length, args.context) for name, rows in splits.items()}
     print(f"best validation macro-F1 {best_score:.3f}   dev {score(dev, probs['dev']):.3f}")
 
     out.parent.mkdir(parents=True, exist_ok=True)

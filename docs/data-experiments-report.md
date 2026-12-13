@@ -24,3 +24,42 @@ nu putem spune care variantă e mai bună.
 
 Modelul a prezis `hate_speech` mai rar: precision a crescut, dar recall a scăzut puțin. O explicație posibilă este că
 filtrarea a redus ponderea comentariilor `hate_speech` din antrenare de la 16% la 8%.
+
+## 2. Comentariul-părinte ca context
+
+**Metoda.** Multe comentarii sunt răspunsuri, iar sensul lor poate depinde de comentariul la care răspund (părintele).
+BERT primește acum ambele texte, `[CLS] părinte [SEP] răspuns [SEP]`, și etichetează doar răspunsul. Dacă nu există
+părinte, prima parte rămâne goală. Textele prea lungi sunt scurtate cu `longest_first`, adică din cel mai lung dintre
+ele: `only_first` dă eroare când răspunsul singur depășește limita de 256 de tokeni.
+
+Au părinte 2.466 din cele 8.058 de comentarii din `train` și 149 din cele 450 de test. Efectul se poate vedea mai ales
+pe acestea 149, deci raportăm scorul și separat, doar pe ele.
+
+**Rezultate** (macro-F1, media a trei seed-uri):
+
+| | Baseline | Cu părinte | Diferență, 95% bootstrap CI |
+|---|---|---|---|
+| Test (450) | 0,675 | 0,680 | +0,004 [−0,016; +0,023] |
+| Test, distribuția reală | 0,685 | 0,706 | +0,020 [−0,002; +0,043] |
+| Doar răspunsurile (149) | 0,684 | 0,671 | −0,014 [−0,058; +0,029] |
+| Doar cele fără părinte (301) | 0,653 | 0,660 | +0,007 [−0,015; +0,028] |
+| Audit (100) | 0,645 | 0,641 | – |
+
+Pentru `hate_speech`, pe test, recall a crescut de la 46% la 50%, iar precision a scăzut de la 63% la 61%.
+
+**Concluzie.** Nu am găsit dovezi că părintele ajută modelul. Pe distribuția reală scorul este mai mare, dar intervalul
+conține 0, deci diferența poate fi întâmplătoare. În plus, dacă părintele ar ajuta, câștigul ar trebui să apară pe
+răspunsuri, singurele comentarii unde modelul vede un părinte, iar acolo scorul nu a crescut. Cu doar 149 de răspunsuri,
+nu putem exclude un efect mic, într-un sens sau în celălalt.
+
+## 3. Etichete umane față de etichete Opus
+
+**Metoda.** Cele 450 de comentarii de test au și etichetă umană, și etichetă Opus, iar cele două diferă la 112 dintre
+ele. Antrenăm două modele BERT pe aceleași comentarii, unul cu etichetele umane și unul cu cele Opus, și le evaluăm pe
+amândouă față de etichetele umane. Diferă doar „profesorul”.
+
+Folosim 5-fold cross-validation: în fiecare rundă, modelele învață din 360 de comentarii și prezic restul de 90, pe care
+nu le-au văzut. Comentariile de la aceeași postare rămân în același grup. Numărul de epoci (10) este fixat dinainte,
+pentru că datele sunt prea puține pentru un set de validare.
+
+**Atenție**. De obicei, setul de test este folosit doar la evaluare. Aici, modelele învață chiar din el, pentru că doar aceste 450 de comentarii au ambele tipuri de etichete. În plus, învață din 360 de comentarii, nu din 7.009. De aceea, comparăm cele două modele doar între ele, nu cu modelele din celelalte experimente.

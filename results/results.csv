@@ -40,3 +40,6 @@ P1,rerun,xlm-roberta-base_rerun,1,0.650,0.547,0.702,0.727,results/predictions/xl
 P2,only-sure,bert-base-romanian-cased-v1_only-sure,1,0.686,0.560,0.644,0.605,results/predictions/bert-base-romanian-cased-v1_only-sure_s1.jsonl
 P2,only-sure,bert-base-romanian-cased-v1_only-sure,2,0.666,0.511,0.634,0.619,results/predictions/bert-base-romanian-cased-v1_only-sure_s2.jsonl
 P2,only-sure,bert-base-romanian-cased-v1_only-sure,3,0.686,0.546,0.583,0.550,results/predictions/bert-base-romanian-cased-v1_only-sure_s3.jsonl
+P2,context,bert-base-romanian-cased-v1_context,1,0.674,0.535,0.638,0.571,results/predictions/bert-base-romanian-cased-v1_context_s1.jsonl
+P2,context,bert-base-romanian-cased-v1_context,2,0.678,0.545,0.625,0.558,results/predictions/bert-base-romanian-cased-v1_context_s2.jsonl
+P2,context,bert-base-romanian-cased-v1_context,3,0.686,0.558,0.659,0.622,results/predictions/bert-base-romanian-cased-v1_context_s3.jsonl
