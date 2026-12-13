@@ -49,3 +49,6 @@ P2,human-vs-opus,human-vs-opus_human,3,0.659,0.602,-,-,results/predictions/human
 P2,human-vs-opus,human-vs-opus_opus,1,0.612,0.476,-,-,results/predictions/human-vs-opus_opus_s1.jsonl
 P2,human-vs-opus,human-vs-opus_opus,2,0.624,0.517,-,-,results/predictions/human-vs-opus_opus_s2.jsonl
 P2,human-vs-opus,human-vs-opus_opus,3,0.628,0.515,-,-,results/predictions/human-vs-opus_opus_s3.jsonl
+P2,no-issues,bert-base-romanian-cased-v1_no-issues,1,0.685,0.551,0.665,0.605,results/predictions/bert-base-romanian-cased-v1_no-issues_s1.jsonl
+P2,no-issues,bert-base-romanian-cased-v1_no-issues,2,0.661,0.498,0.643,0.571,results/predictions/bert-base-romanian-cased-v1_no-issues_s2.jsonl
+P2,no-issues,bert-base-romanian-cased-v1_no-issues,3,0.688,0.574,0.685,0.667,results/predictions/bert-base-romanian-cased-v1_no-issues_s3.jsonl

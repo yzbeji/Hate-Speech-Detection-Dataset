@@ -90,3 +90,57 @@ Opus greșește probabil.
 
 **Limită.** Omul care a etichetat datele de antrenare a etichetat și testul, deci primul model are un avantaj: a învățat
 felul de a judeca al aceleiași persoane. Rezultatul nu arată că oamenii etichetează în general mai bine decât Opus.
+
+## 4. Găsirea etichetelor greșite
+
+**Metoda.** Căutăm etichetele Opus care sunt probabil greșite, în patru pași:
+
+1. **Predicții out-of-fold.** Împărțim cele 8.058 de comentarii din `train` în 5 grupuri, după postare. Fiecare grup este
+   etichetat de un BERT antrenat pe celelalte 4, deci fiecare comentariu este judecat de un model care nu l-a văzut.
+   Altfel, modelul ar putea repeta din memorie eticheta primită. Facem media probabilităților a trei seed-uri.
+2. **Confident learning** (metoda din spatele bibliotecii cleanlab, scrisă direct în `scripts/find_label_issues.py`).
+   Fiecare clasă are un prag: probabilitatea medie pe care i-o dă modelul pe comentariile cu acea etichetă. Un
+   comentariu este suspect dacă modelul trece pragul pentru altă clasă decât cea dată de Opus.
+3. **Verificare manuală.** Un membru al echipei a etichetat 50 de comentarii suspecte, alese aleatoriu, fără să vadă
+   eticheta lui Opus sau pe cea a lui BERT.
+4. **Antrenare fără cele suspecte.** Validarea și testul rămân neschimbate.
+
+**Etichetele suspecte.** Sunt 986 (12,2%):
+
+| Eticheta Opus | Suspecte | Pondere |
+|---|---|---|
+| `neutral` | 380 din 5.378 | 7% |
+| `offensive` | 270 din 1.393 | 19% |
+| `hate_speech` | 336 din 1.287 | 26% |
+
+Opus însuși nu fusese sigur la 67% dintre ele, față de 33% din toate comentariile.
+
+**Verificarea manuală** a celor 50:
+
+| Adnotatorul este de acord cu | Comentarii | Eticheta Opus |
+|---|---|---|
+| Opus | 18 (36%) | corectă |
+| BERT | 24 (48%) | greșită |
+| niciunul | 8 (16%) | greșită |
+
+Deci 32 din 50 (64%) erau greșite, cu un interval de încredere de 95% între 50% și 76%.
+
+**Antrenarea fără comentariile suspecte** (6.129 în loc de 7.009, media a trei seed-uri):
+
+| | Baseline | Fără suspecte | Diferență, 95% bootstrap CI |
+|---|---|---|---|
+| Test, macro-F1 | 0,675 | 0,678 | +0,003 [−0,015; +0,020] |
+| Test, distribuția reală, macro-F1 | 0,685 | 0,690 | +0,005 [−0,013; +0,025] |
+| Audit, macro-F1 | 0,645 | 0,664 | – |
+| Test, precision `hate_speech` | 63% | 62% | – |
+| Test, recall `hate_speech` | 46% | 48% | – |
+
+**Concluzie.** Metoda găsește multe etichete greșite, dar eliminarea lor nu a schimbat clar scorul: ambele intervale
+conțin 0. Explicații posibile: aproximativ o treime dintre comentariile eliminate aveau etichete bune, iar metoda nu vede
+cazurile în care BERT greșește la fel ca Opus. În loc de ștergere, comentariile ar putea fi reetichetate. Eticheta
+propusă de BERT ar fi corectă doar în aproximativ jumătate din cazuri, deci ar trebui reetichetate de oameni: 986 de
+comentarii în loc de 8.058.
+
+**Limite.** Verificarea reflectă judecata unei singure persoane, pe 50 de comentarii. Nu am verificat și comentarii
+nesuspecte, deci nu știm cu cât este mai mare rata greșelilor la cele suspecte. Modelul care caută greșelile nu vede
+comentariul-părinte, pe care Opus îl vedea.

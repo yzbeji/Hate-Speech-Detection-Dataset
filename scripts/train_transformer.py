@@ -103,6 +103,9 @@ def main() -> None:
                         help="balanced: errors on rarer classes count more in the loss")
     parser.add_argument("--only-sure", action="store_true",
                         help="train only on the labels Opus marked sure; the validation tenth does not change")
+    parser.add_argument("--exclude", type=Path,
+                        help="leave the comments of this file (scripts/find_label_issues.py) out of the training part; "
+                             "the validation tenth does not change")
     parser.add_argument("--context", action="store_true",
                         help="also give the model the parent comment, as a first segment before the comment")
     parser.add_argument("--augment", nargs="+", type=Path, default=[],
@@ -123,6 +126,9 @@ def main() -> None:
     fit, val = split_train(train)
     if args.only_sure:
         fit = [r for r in fit if r["confidence"] == "sure"]
+    if args.exclude:
+        excluded = {r["id"] for r in read_jsonl(args.exclude)}
+        fit = [r for r in fit if r["id"] not in excluded]
     fit_ids = {r["id"] for r in fit}
     extra = [r for path in args.augment for r in read_jsonl(path) if r["source_id"] in fit_ids]
     fit += extra
