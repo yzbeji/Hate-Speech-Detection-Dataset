@@ -63,3 +63,30 @@ nu le-au văzut. Comentariile de la aceeași postare rămân în același grup. 
 pentru că datele sunt prea puține pentru un set de validare.
 
 **Atenție**. De obicei, setul de test este folosit doar la evaluare. Aici, modelele învață chiar din el, pentru că doar aceste 450 de comentarii au ambele tipuri de etichete. În plus, învață din 360 de comentarii, nu din 7.009. De aceea, comparăm cele două modele doar între ele, nu cu modelele din celelalte experimente.
+
+**Rezultate** (media a trei seed-uri):
+
+| | Învățat de la om | Învățat de la Opus | Diferență, 95% bootstrap CI |
+|---|---|---|---|
+| Test, macro-F1 | 0,652 | 0,621 | +0,031 [−0,009; +0,071] |
+| Test, distribuția reală, macro-F1 | 0,634 | 0,598 | +0,036 [−0,010; +0,081] |
+| Test, precision `hate_speech` | 57% | 52% | – |
+| Test, recall `hate_speech` | 62% | 48% | – |
+
+Modelul învățat de la om a avut scorul mai mare la toate cele trei seed-uri (0,654 / 0,643 / 0,659 față de 0,612 /
+0,624 / 0,628).
+
+Fiecare model se potrivește mai bine cu profesorul lui (macro-F1 pe aceleași predicții):
+
+| Evaluat față de | Învățat de la om | Învățat de la Opus |
+|---|---|---|
+| etichetele umane | **0,652** | 0,621 |
+| etichetele Opus | 0,598 | **0,659** |
+
+**Concluzie.** Modelul învățat de la om a obținut un scor mai mare, dar intervalul conține 0, deci nu putem spune sigur
+că este mai bun. În cele trei rulări a găsit mai mult din `hate_speech`-ul real, fără să piardă din precision. Direcția
+sugerează că sursa etichetelor contează și că ar merita etichetate manual mai multe comentarii, începând cu cele unde
+Opus greșește probabil.
+
+**Limită.** Omul care a etichetat datele de antrenare a etichetat și testul, deci primul model are un avantaj: a învățat
+felul de a judeca al aceleiași persoane. Rezultatul nu arată că oamenii etichetează în general mai bine decât Opus.
