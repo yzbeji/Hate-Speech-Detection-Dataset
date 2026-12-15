@@ -3,7 +3,7 @@
 Comentarii în limba română de pe Instagram, pentru detecția discursului instigator la ură.
 Propunerea setului: [docs/data-proposal.md](docs/data-proposal.md).
 Cum a fost etichetat: [docs/labeling-report.md](docs/labeling-report.md) (ghid: [docs/annotation-guidelines.md](docs/annotation-guidelines.md)).
-Modelele de clasificare: [docs/modeling-report.md](docs/modeling-report.md). Sarcinile rămase pentru Persoana 2: [docs/persoana-2.md](docs/persoana-2.md).
+Modelele de clasificare: [docs/modeling-report.md](docs/modeling-report.md). Experimentele pe date: [docs/data-experiments-report.md](docs/data-experiments-report.md).
 
 ## Structură
 

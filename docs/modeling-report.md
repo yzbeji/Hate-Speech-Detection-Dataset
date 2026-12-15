@@ -1,6 +1,7 @@
 # Raport de clasificare: cât din judecata lui Opus poate învăța un model mic
 
-> **Partea Persoanei 1 este completă.** Rămân deschise experimentele Persoanei 2 (secțiunea 6).
+> Experimentele pe date (doar etichetele sigure, comentariul-părinte, etichete umane față de etichete Opus, etichete
+> greșite) sunt în [data-experiments-report.md](data-experiments-report.md).
 
 Acest raport descrie modelele de clasificare antrenate pe setul etichetat `data/comments_labeled.jsonl` (vezi
 [labeling-report.md](labeling-report.md)): cum funcționează fiecare, cum au fost evaluate și ce arată rezultatele.
@@ -30,8 +31,8 @@ Acest raport descrie modelele de clasificare antrenate pe setul etichetat `data/
   îndemnuri la violență sau insulte grave. Traducerea dus-întors pierde sensul („USR” → „aprod”, `@USER` pierdut în
   749 din 750 de copii). Copiile poartă însă aceleași etichete, deci nu aduc informație nouă.
 - **Robustețe.** Lipsa diacriticelor nu schimbă scorul niciunui model. Pe propozițiile-capcană, modelele mici reacționează
-  la cuvinte, nu la sens: condamnarea unei insulte („Nu e normal să le spui romilor «hoți»”) și negația („Nimeni nu
-  merită să fie bătut pentru că e gay”) sunt etichetate drept ură.
+  la cuvinte, nu la sens: condamnarea unei insulte („Nu e normal să le spui romilor «hoți»”) și negația („Nu am nimic
+  cu romii, sunt oameni ca toți ceilalți”) sunt etichetate drept ură.
 - **Predicție selectivă: pe jumătatea de comentarii la care este cel mai sigur, BERT egalează scorul lui Opus.** Un
   sistem practic ar lăsa BERT să decidă cazurile clare și ar trimite restul la Opus sau la un om.
 - **`hate_speech` este cea mai grea clasă pentru toate modelele**, iar granița `offensive` / `hate_speech` produce cele
@@ -534,7 +535,7 @@ scrise tot de Opus 5.5, după același ghid. Arată doar că setul este coerent 
 **Ce arată.**
 - **Modelele mici reacționează la cuvinte, nu la sens.** Aproape toate greșelile din categoriile `neutral` merg spre
   `hate_speech`. Modelul vede un grup („romii”, „gay”, „ucrainenii”) lângă un cuvânt negativ și ignoră negația sau
-  condamnarea: „Nimeni nu merită să fie bătut pentru că e gay” → `hate_speech`. Contra-discursul este punctul cel mai
+  condamnarea: „Nu am nimic cu romii, sunt oameni ca toți ceilalți” → `hate_speech` în toate cele 3 seed-uri. Contra-discursul este punctul cel mai
   slab: tocmai comentariile care apără un grup sunt etichetate drept ură.
 - **Insultele la adresa persoanelor LGBT sunt etichetate `hate_speech`, nu `offensive`.** Ghidul cere `offensive`
   (regula 2: insulta are prioritate, iar LGBT nu este „un popor sau o etnie”), dar în literatura de specialitate
@@ -736,16 +737,13 @@ celui de-al doilea în 12.
   încă 300–500 de comentarii aleatorii scoase din `train` ar micșora intervalele de încredere.
 - **Verificarea propozițiilor-capcană** de către un vorbitor nativ (`data/robustness/traps.jsonl`), în special
   categoriile `counter_speech` și `slur_or_sickness_lgbt`, unde eticheta așteptată depinde de interpretarea ghidului.
-- **Persoana 2, experimentele pe date:** doar etichetele `sure`, comentariul-părinte ca context, detectarea și
-  corectarea etichetelor greșite, comparația dintre etichete umane și etichete Opus. Concluzia acestui raport (limita
-  este informația din etichete) sugerează că aici sunt cele mai mari câștiguri posibile.
-- **Persoana 2, LLM-uri deschise adaptate cu LoRA:** Qwen3 de 1,7 și de 8 miliarde de parametri, din aceeași familie,
+- **LLM-uri deschise adaptate cu LoRA:** Qwen3 de 1,7 și de 8 miliarde de parametri, din aceeași familie,
   ca să difere doar mărimea. Codul este pregătit și verificat pe un set mic: `train_transformer.py --lora` (cuantizare
   pe 4 biți + LoRA). Întrebarea interesantă: greșește un model mult mai mare în aceleași locuri ca Opus?
 - **Combinația ponderi pe clase + țintă**, aleasă pe etichete umane, nu pe test. Pe validarea cu etichete Opus ar fi
   dezavantajată (secțiunea 4).
 - **Analize comune:** predicția selectivă și analiza greșelilor (secțiunea 4, „Unde greșesc modelele”) pentru modelele
-  Persoanei 2 (`scripts/analyze_errors.py`).
+  din [data-experiments-report.md](data-experiments-report.md) (`scripts/analyze_errors.py`).
 
 ## 7. Limite
 

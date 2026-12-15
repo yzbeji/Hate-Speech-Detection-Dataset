@@ -1,4 +1,4 @@
-# Experimente pe date (Persoana 2)
+# Experimente pe date
 
 Continuă [modeling-report.md](modeling-report.md) și folosește aceleași seturi de date și același baseline.
 

@@ -1,0 +1,1039 @@
+% Prezentare (15 minute): etichetare -> modele -> experimente pe date.
+% Compilare: pdflatex prezentare.tex (de două ori, pentru numerotare) sau latexmk -pdf prezentare.tex
+% Sursele cifrelor: docs/labeling-report.md, docs/modeling-report.md, docs/data-experiments-report.md
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[romanian]{babel}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{adjustbox}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+
+% ---------- aspect ----------
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{good}{HTML}{1B7F3B}
+\definecolor{bad}{HTML}{B03A2E}
+\definecolor{muted}{HTML}{5F6B76}
+\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{frametitle}{fg=accent}
+\setbeamercolor{title}{fg=accent}
+\setbeamerfont{frametitle}{series=\bfseries,size=\large}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{footline}{%
+  \hspace{1em}\textcolor{muted}{\tiny\insertsectionhead}\hfill
+  \textcolor{muted}{\tiny\insertframenumber\,/\,\inserttotalframenumber}\hspace{1em}\vspace{0.5em}}
+\AtBeginSection{\begin{frame}[plain]\vfill\centering
+  {\Large\bfseries\color{accent}\insertsectionhead}\par\vfill\end{frame}}
+\renewcommand{\arraystretch}{1.12}
+
+% ---------- prescurtări ----------
+\newcommand{\neu}{\textit{neutral}}
+\newcommand{\off}{\textit{offensive}}
+\newcommand{\hs}{\textit{hate\_speech}}
+\newcommand{\m}{$-$}
+\newcommand{\sig}[1]{\textcolor{good}{\textbf{#1}}}
+\newcommand{\bad}[1]{\textcolor{bad}{\textbf{#1}}}
+\newcommand{\smallnote}[1]{\par\smallskip{\footnotesize\color{muted}#1}}
+\newcommand{\take}[1]{\par\medskip\colorbox{accent!8}{\parbox{0.96\linewidth}{\small #1}}}
+
+\title{Discursul instigator la ură în comentarii românești de pe Instagram}
+\subtitle{Etichetare cu Claude, modele de clasificare și experimente pe date}
+\author{Onisie Andreea, Bejan Ștefan, Opran Andrei, Năvodaru Denisa}
+\date{Decembrie 2026}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Despre ce vorbim}
+  \begin{enumerate}
+    \item \textbf{Setul de date și etichetarea}: cum am obținut 8.708 comentarii etichetate, 94\% de Claude Opus 5.5
+    \item \textbf{Modele de clasificare}: cât din judecata lui Opus poate învăța un model mic, gratuit
+    \item \textbf{Experimente pe date}: ajută date „mai curate” sau mai mult context?
+    \item \textbf{Concluzii și limite}
+  \end{enumerate}
+  \take{\textbf{Ideea centrală:} modelele mici îl imită pe Opus, cu tot cu greșelile lui. Limita este informația din
+  etichete și mărimea evaluării, nu arhitectura modelului.}
+\end{frame}
+
+% =====================================================================
+\section{Partea 1: setul de date și etichetarea}
+% =====================================================================
+
+\begin{frame}{Setul de date}
+  \begin{columns}[T]
+    \column{0.44\linewidth}
+    \begin{itemize}
+      \item \textbf{8.708 comentarii} în limba română, de la \textbf{48 de postări Instagram}
+      \item duplicatele eliminate (127)
+      \item anonimizat: mențiunile devin \texttt{@USER}, linkurile \texttt{URL}, autorii și postările sunt
+            pseudonimizate
+      \item \textbf{3 etichete}, definite într-un ghid de adnotare
+    \end{itemize}
+    \column{0.54\linewidth}
+    \footnotesize
+    \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lp{0.72\linewidth}@{}}
+      \toprule
+      Etichetă & Semnificație (pe scurt) \\
+      \midrule
+      \neu & fără ostilitate: susținere, întrebări, argumente, glume, exclamații vulgare fără țintă \\
+      \off & limbaj explicit jignitor față de oricine: insulte, termeni injurioși, amenințări, ironie macabră \\
+      \hs & ostilitate sau dispreț față de o colectivitate sau o figură publică (politicieni, partide, instituții,
+            un popor, o tabără ideologică), chiar și fără insulte \\
+      \bottomrule
+    \end{tabular}\end{adjustbox}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Reguli de prioritate și sfera etichetei \hs}
+  \begin{enumerate}
+    \item Dispreț față de un \textbf{întreg popor, o națiune sau o etnie} $\rightarrow$ \hs, chiar dacă are insulte
+    \item Altfel, o \textbf{insultă explicită}, amenințare sau ironie macabră $\rightarrow$ \off, chiar și la adresa
+          unui politician
+    \item Altfel, \textbf{ostilitate față de o colectivitate sau o figură publică} $\rightarrow$ \hs
+    \item Altfel $\rightarrow$ \neu
+  \end{enumerate}
+  \take{\textbf{Definiția noastră este mai largă decât cea din literatură.} De obicei, \hs\ înseamnă atac pe criterii
+  protejate (etnie, orientare sexuală, gen, religie). Noi includem și ostilitatea față de politicieni și instituții,
+  pentru că predomină în comentariile colectate. Câmpul \texttt{target} permite obținerea definiției restrânse prin
+  filtrare. \textbf{Decizia echipei: păstrăm definiția din ghid.}}
+\end{frame}
+
+\begin{frame}{Cum am etichetat}
+  \begin{columns}[T]
+    \column{0.50\linewidth}
+    \centering
+    \begin{tikzpicture}[font=\footnotesize, every node/.style={draw=accent, rounded corners=2pt, align=center,
+        fill=accent!6, inner sep=3pt}, >=stealth, node distance=4mm]
+      \node (all) {8.708 comentarii};
+      \node[below left=6mm and -6mm of all] (man) {550 manual\\(eșantion stratificat)};
+      \node[below right=6mm and -6mm of all] (opus) {8.158 etichetate\\de Opus 5.5};
+      \node[below=6mm of man, xshift=-9mm] (dev) {100 dezvoltare\\$\rightarrow$ ghidul};
+      \node[below=6mm of man, xshift=12mm] (test) {450 test\\Sonnet vs Opus};
+      \node[below=6mm of opus] (audit) {100 aleatorii\\verificare umană};
+      \draw[->] (all) -- (man); \draw[->] (all) -- (opus);
+      \draw[->] (man) -- (dev); \draw[->] (man) -- (test); \draw[->] (opus) -- (audit);
+    \end{tikzpicture}
+    \column{0.48\linewidth}
+    \small
+    \begin{itemize}
+      \item \textbf{Eșantion stratificat} după cuvinte-cheie (grupuri / insulte / altele): ura e rară, un eșantion
+            aleatoriu ar avea prea puține exemple
+      \item Ghidul a fost scris \textbf{doar pe cele 100 de comentarii de dezvoltare}
+      \item Modelele au rulat ca sub-agenți Claude Code, în loturi de 150, fără acces la etichetele umane
+      \item \textbf{Verificare oarbă}: cele 191 de dezacorduri om--model, re-etichetate de la zero
+      \item \textbf{Verificare finală}: 100 de etichete Opus alese aleatoriu
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Sonnet 5.5 vs Opus 5.5 pe cele 450 de comentarii de test}
+  \begin{columns}[T]
+    \column{0.56\linewidth}
+    \footnotesize
+    \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}llccc@{}}
+      \toprule
+      Model & Referință & Acuratețe & Macro-F1 & $\kappa$ \\
+      \midrule
+      Sonnet 5.5 & etichete inițiale & 64,0\% & 0,59 & 0,43 \\
+      Opus 5.5 & etichete inițiale & 68,9\% & 0,66 & 0,52 \\
+      Sonnet 5.5 & după verificare & 69,8\% & 0,67 & 0,53 \\
+      \textbf{Opus 5.5} & \textbf{după verificare} & \textbf{75,1\%} & \textbf{0,73} & \textbf{0,62} \\
+      \bottomrule
+    \end{tabular}\end{adjustbox}
+
+    \bigskip
+    F1 pe clasă, după verificare:\\[2pt]
+    \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lccc@{}}
+      \toprule
+      Model & \neu & \off & \hs \\
+      \midrule
+      Sonnet 5.5 & 0,78 & 0,70 & 0,52 \\
+      Opus 5.5 & 0,84 & 0,77 & 0,59 \\
+      \bottomrule
+    \end{tabular}\end{adjustbox}
+    \column{0.42\linewidth}
+    \small
+    \begin{itemize}
+      \item Opus este mai bun la toate măsurile și la toate clasele $\rightarrow$ \textbf{Opus etichetează restul
+            datelor}
+      \item Cele două modele sunt de acord între ele (78,9\%, $\kappa$ = 0,67) mai des decât oricare cu omul
+      \item \hs\ este cea mai grea clasă pentru ambele
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Unde greșește Opus și ce a arătat verificarea oarbă}
+  \begin{columns}[T]
+    \column{0.47\linewidth}
+    \footnotesize
+    Matricea de confuzie, test (rânduri = om, coloane = Opus):\\[3pt]
+    \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lccc@{}}
+      \toprule
+       & \neu & \off & \hs \\
+      \midrule
+      \neu & \textbf{158} & 2 & 31 \\
+      \off & 12 & \textbf{109} & 17 \\
+      \hs & 17 & \bad{33} & \textbf{71} \\
+      \bottomrule
+    \end{tabular}\end{adjustbox}
+    \column{0.51\linewidth}
+    \footnotesize
+    Cele 191 de dezacorduri, re-etichetate orb:\\[3pt]
+    \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lr@{}}
+      \toprule
+      Rezultat & Număr \\
+      \midrule
+      eticheta inițială confirmată & 132 (69\%) \\
+      revizuită la eticheta ambelor modele & 26 \\
+      revizuită la eticheta lui Opus & 11 \\
+      revizuită la eticheta lui Sonnet & 8 \\
+      a treia etichetă (nici om, nici model) & 14 \\
+      \bottomrule
+    \end{tabular}\end{adjustbox}
+  \end{columns}
+  \take{Cea mai mare greșeală: \hs\ etichetat \off\ (33). Etichetele umane sunt în mare parte stabile (69\%
+  confirmate); 14 comentarii sunt cu adevărat ambigue. Au fost reverificate doar dezacordurile, deci scorurile de după
+  verificare sunt optimiste.}
+\end{frame}
+
+\begin{frame}{Verificarea finală: 100 de etichete Opus alese aleatoriu}
+  \begin{columns}[T]
+    \column{0.40\linewidth}
+    \footnotesize
+    \begin{tabular}{@{}lc@{}}
+      \toprule
+      Măsură & Valoare \\
+      \midrule
+      Acuratețe & 76\% \\
+      Macro-F1 & 0,64 \\
+      $\kappa$ Cohen & 0,55 \\
+      \bottomrule
+    \end{tabular}
+
+    \medskip
+    \small
+    \begin{itemize}
+      \item Acuratețea se menține pe distribuția reală (76\% față de 75,1\% pe test)
+      \item \textbf{Opus este prudent cu \hs}: când o pune, are de obicei dreptate (12 din 15), dar găsește mai puțin
+            de jumătate din comentariile \hs\ ale omului
+      \item Clasele rare au puține exemple (15 \off, 27 \hs): incertitudine de $\pm$10 puncte
+    \end{itemize}
+    \column{0.56\linewidth}
+    \footnotesize
+    \begin{tabular}{@{}lccc@{}}
+      \toprule
+       & Precizie & Recall & F1 \\
+      \midrule
+      \neu & 0,83 & 0,98 & 0,90 \\
+      \off & 0,44 & 0,47 & 0,45 \\
+      \hs & 0,80 & \bad{0,44} & 0,57 \\
+      \bottomrule
+    \end{tabular}
+
+    \bigskip
+    Matricea de confuzie (rânduri = om, coloane = Opus):\\[3pt]
+    \begin{tabular}{@{}lccc@{}}
+      \toprule
+       & \neu & \off & \hs \\
+      \midrule
+      \neu & 57 & 0 & 1 \\
+      \off & 6 & 7 & 2 \\
+      \hs & 6 & 9 & 12 \\
+      \bottomrule
+    \end{tabular}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Încrederea lui Opus și setul final}
+  \begin{columns}[T]
+    \column{0.40\linewidth}
+    \footnotesize
+    Încrederea declarată, pe cele 100 verificate:\\[3pt]
+    \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lcc@{}}
+      \toprule
+      Opus & Comentarii & Omul e de acord \\
+      \midrule
+      \texttt{sure} & 77 & 66 (86\%) \\
+      \texttt{unsure} & 23 & 10 (43\%) \\
+      \bottomrule
+    \end{tabular}\end{adjustbox}
+
+    \medskip
+    Pe tot setul: 33\% \texttt{unsure} (22\% din \neu, 44\% din \off, \textbf{68\% din \hs})
+    \column{0.58\linewidth}
+    \footnotesize
+    \texttt{data/comments\_labeled.jsonl}:\\[3pt]
+    \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lrrr@{}}
+      \toprule
+      Etichetă & Total & Manual & Opus \\
+      \midrule
+      \neu & 5.683 (65,3\%) & 236 & 5.447 \\
+      \off & 1.580 (18,1\%) & 171 & 1.409 \\
+      \hs & 1.445 (16,6\%) & 143 & 1.302 \\
+      \textbf{total} & \textbf{8.708} & \textbf{550} & \textbf{8.158} \\
+      \bottomrule
+    \end{tabular}\end{adjustbox}
+
+    \medskip
+    Ținta celor 1.302 etichete \hs\ date de Opus:\\[3pt]
+    \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lr@{}}
+      \toprule
+      grupuri politice & 527 \\
+      persoane & 348 \\
+      grupuri protejate* & 282 \\
+      altele & 145 \\
+      \bottomrule
+    \end{tabular}\end{adjustbox}
+    \smallnote{* LGBT 103, romi 98, alte etnii 36, grupuri religioase 30, evrei 15. Filtrând după țintă se obține
+    definiția restrânsă din literatură.}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Granița dintre \off\ și \hs}
+  \footnotesize
+  \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}p{0.58\linewidth}ccc@{}}
+    \toprule
+    Comentariu (din test) & Om & Opus & Sonnet \\
+    \midrule
+    „Mucusor este o marioneta sorosista. Nu pot sa accept ca suntem în continuare conduși de aceeași hoți.”
+      & \hs & \off & \hs \\
+    „Sclavule pleaca ,Romania nu este o jucarie,ca jucaria copiilor tai.” & \hs & \off & \hs \\
+    „Asta vor să bage țara în ruină PSD si AUR hoți nenorociți și escrocii!” & \hs & \off & \off \\
+    \bottomrule
+  \end{tabular}\end{adjustbox}
+  \normalsize
+  \begin{itemize}
+    \item Toate măsurătorile arată același loc: cea mai mare eroare a lui Opus (33), cel mai frecvent tip de revizuire
+          la verificarea oarbă (27 din 59), cea mai mică încredere (68\% \texttt{unsure})
+    \item Tiparul clar: \textbf{insulte la adresa politicienilor} = insultă (\off) + ostilitate politică (\hs).
+          Opus aplică regula literal, omul judecă intenția
+    \item Variația există și la om: 59 din 191 de etichete s-au schimbat între două lecturi ale aceluiași adnotator
+  \end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{Partea 2: modele de clasificare}
+% =====================================================================
+
+\begin{frame}{Întrebarea și datele de evaluare}
+  Modelele se antrenează pe etichetele lui Opus și se evaluează \textbf{numai pe etichete umane}.
+  Cât de aproape de Opus ajunge un model mic, care rulează local și gratuit?
+
+  \medskip
+  \footnotesize
+  \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lrlll@{}}
+    \toprule
+    Fișier & Comentarii & \neu\ / \off\ / \hs & Etichetă & Folosire \\
+    \midrule
+    \texttt{train} & 8.058 & 5.378 / 1.393 / 1.287 & Opus & antrenare \\
+    \texttt{dev} & 100 & 45 / 33 / 22 & umană & verificare rapidă (a servit la scrierea ghidului) \\
+    \texttt{test} & 450 & 191 / 138 / 121 & umană & evaluare finală (stratificat, „examen greu”) \\
+    \texttt{audit} & 100 & 58 / 15 / 27 & umană & evaluare finală (aleatoriu, scos din \texttt{train}) \\
+    \bottomrule
+  \end{tabular}\end{adjustbox}
+  \normalsize
+  \begin{itemize}
+    \item Setările se aleg pe o zecime din \texttt{train} \textbf{grupată după postare}, niciodată pe test
+    \item \textbf{Macro-F1}: media F1 pe cele 3 clase, clasele rare contează la fel de mult
+    \item Modelele neuronale: \textbf{3 seed-uri}; comparații cu \textbf{interval de încredere 95\%} (bootstrap
+          pereche, 2.000 de reeșantionări). Dacă intervalul conține 0, modelele nu se pot deosebi
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Metodele}
+  \footnotesize
+  \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}p{0.22\linewidth}p{0.74\linewidth}@{}}
+    \toprule
+    Metodă & Cum funcționează \\
+    \midrule
+    TF-IDF + regresie logistică & bucăți de 2--5 litere ponderate după cât de specifice sunt; recunoaște tipare de
+      litere, nu sens \\
+    BERT pentru română & transformer pre-antrenat pe română (124M parametri), adaptat (fine-tuning) cu 3 ieșiri; înțelege
+      contextul \\
+    XLM-RoBERTa & aceeași arhitectură, multilingvă (100 de limbi, 278M parametri) \\
+    Trucuri pentru BERT & rata de învățare, ponderi pe clase, media seed-urilor, praguri pe clasă \\
+    Augmentare & copii ale comentariilor \off/\hs: zgomot de scriere, traducere dus-întors ro$\rightarrow$en$\rightarrow$ro,
+      parafraze scrise de Claude Opus 5.5 \\
+    Multi-task & modelul învață simultan eticheta și ținta (persoană, politic, LGBT, etnie...) \\
+    Robustețe & testul fără diacritice + 52 de propoziții-capcană (negație, contra-discurs, „pr0st”...) \\
+    Distribuția reală & reponderarea testului stratificat, ca să reflecte toate comentariile \\
+    \bottomrule
+  \end{tabular}\end{adjustbox}
+\end{frame}
+
+\begin{frame}{Rezultate pe test (450 de comentarii)}
+  \begin{columns}[T]
+    \column{0.57\linewidth}
+    \footnotesize
+    \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lcccc@{}}
+      \toprule
+       & & \multicolumn{3}{c}{F1 pe clasă} \\
+      \cmidrule(l){3-5}
+      Model & Macro-F1 & \neu & \off & \hs \\
+      \midrule
+      Opus 5.5 & \textbf{0,734} & 0,836 & 0,773 & 0,592 \\
+      BERT (română) & \textbf{0,675} & 0,792 & 0,705 & 0,530 \\
+      XLM-R & 0,651 & 0,766 & 0,659 & 0,529 \\
+      TF-IDF & 0,633 & 0,747 & 0,667 & 0,485 \\
+      \bottomrule
+    \end{tabular}\end{adjustbox}
+    \smallnote{BERT $\pm$0,007 și XLM-R $\pm$0,001 între seed-uri.}
+    \column{0.41\linewidth}
+    \footnotesize
+    \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lcc@{}}
+      \toprule
+      Comparație & Diferență & Interval 95\% \\
+      \midrule
+      BERT \m\ Opus & \m0,058 & [\m0,099; \m0,018] \\
+      XLM-R \m\ Opus & \m0,082 & [\m0,125; \m0,042] \\
+      TF-IDF \m\ Opus & \m0,100 & [\m0,150; \m0,050] \\
+      BERT \m\ TF-IDF & +0,042 & [\m0,000; +0,084] \\
+      BERT \m\ XLM-R & +0,024 & [\m0,004; +0,054] \\
+      XLM-R \m\ TF-IDF & +0,018 & [\m0,028; +0,062] \\
+      \bottomrule
+    \end{tabular}\end{adjustbox}
+  \end{columns}
+  \take{\textbf{BERT pentru română ajunge la aproximativ 92\% din scorul lui Opus}, antrenat în câteva minute pe o placă
+  RTX 4060 Ti. Ordinea: Opus $>$ BERT $>$ XLM-R $\approx$ TF-IDF. \hs\ este cea mai slabă clasă pentru toți.}
+\end{frame}
+
+\begin{frame}{Scorul pe distribuția reală}
+  \begin{columns}[T]
+    \column{0.43\linewidth}
+    \footnotesize
+    Testul are mult mai multe comentarii cu cuvinte-cheie decât realitatea:\\[3pt]
+    \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lccc@{}}
+      \toprule
+      Strat & Tot setul & Test & Audit \\
+      \midrule
+      fără cuvinte-cheie & 81\% & 36\% & 82\% \\
+      mențiuni de grupuri & 10\% & 30\% & 7\% \\
+      insulte, vulgarități & 8\% & 34\% & 11\% \\
+      \bottomrule
+    \end{tabular}\end{adjustbox}
+    \smallnote{Reponderare: la bootstrap, fiecare comentariu de test e extras după frecvența stratului lui în tot setul.
+    Echivalent cu aproximativ 240 de comentarii aleatorii.}
+    \column{0.55\linewidth}
+    \footnotesize
+    \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lccc@{}}
+      \toprule
+      Model & Test & Distribuția reală & Interval 95\% \\
+      \midrule
+      Opus 5.5 & 0,734 & \textbf{0,770} & [0,725; 0,811] \\
+      BERT pentru română & 0,675 & \textbf{0,685} & [0,640; 0,729] \\
+      XLM-R & 0,651 & 0,644 & [0,598; 0,690] \\
+      TF-IDF & 0,633 & 0,631 & [0,581; 0,679] \\
+      \bottomrule
+    \end{tabular}\end{adjustbox}
+
+    \medskip
+    \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lcc@{}}
+      \toprule
+      Comparație (reponderat) & Diferență & Interval 95\% \\
+      \midrule
+      BERT \m\ Opus & \m0,084 & [\m0,127; \m0,041] \\
+      XLM-R \m\ Opus & \m0,126 & [\m0,173; \m0,080] \\
+      TF-IDF \m\ Opus & \m0,139 & [\m0,196; \m0,083] \\
+      BERT \m\ TF-IDF & \sig{+0,055} & \sig{[+0,003; +0,107]} \\
+      BERT \m\ XLM-R & \sig{+0,041} & \sig{[+0,007; +0,076]} \\
+      \bottomrule
+    \end{tabular}\end{adjustbox}
+  \end{columns}
+  \take{Pe comentariile obișnuite, fără cuvinte urâte, contează înțelegerea: \textbf{Opus se depărtează de toate modelele
+  mici}, iar avantajul lui BERT față de XLM-R și TF-IDF devine semnificativ.}
+\end{frame}
+
+\begin{frame}{Trucuri pentru BERT}
+  \footnotesize
+    \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lcccc@{}}
+      \toprule
+      Variantă & Validare (etichete Opus) & Test & Test F1 \hs & Audit \\
+      \midrule
+      bază (rata $2\cdot10^{-5}$) & 0,740 & 0,675 & 0,530 & 0,645 \\
+      rata $1\cdot10^{-5}$ & \textbf{0,746} & 0,676 & 0,533 & 0,648 \\
+      rata $3\cdot10^{-5}$ & 0,737 & 0,671 & 0,540 & 0,641 \\
+      ponderi pe clase & 0,726 & 0,682 & \textbf{0,567} & 0,657 \\
+      media seed-urilor: bază & 0,749 & 0,671 & 0,512 & 0,666 \\
+      media seed-urilor: $1\cdot10^{-5}$ & 0,734 & 0,677 & 0,529 & 0,658 \\
+      media seed-urilor: $3\cdot10^{-5}$ & 0,718 & \textbf{0,688} & 0,555 & 0,663 \\
+      media seed-urilor: ponderi & 0,735 & 0,679 & 0,557 & 0,650 \\
+      media: $1\cdot10^{-5}$ + praguri & 0,752* & 0,673 & 0,519 & 0,646 \\
+      \bottomrule
+    \end{tabular}\end{adjustbox}
+    \smallnote{* optimist: pragurile sunt alese chiar pe validare; verificate corect, scad scorul cu 1--2 puncte.}
+  \take{\textbf{Niciun truc nu aduce un câștig sigur pe test} (toate intervalele conțin 0). Cel mai bun scor pe test vine
+  de la varianta cea mai slabă pe validare: de aceea nu alegem pe test. \textbf{Ponderile pe clase} găsesc mai mult \hs\
+  (recall 0,46 $\rightarrow$ 0,55), dar pe validarea cu etichete Opus par cea mai slabă variantă.}
+\end{frame}
+
+\begin{frame}{Augmentarea: cât de bune sunt copiile}
+  \footnotesize
+  \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lccccc@{}}
+    \toprule
+    Metodă & Copii & Fidelitate medie & Cuvinte schimbate & Eticheta păstrată & Păstrate după filtru \\
+    \midrule
+    zgomot de scriere & 2.360 & 0,913 & 29\% & 81\% & 1.730 (73\%) \\
+    traducere dus-întors & 2.453 & 0,841 & 53\% & 66\% & 1.227 (50\%) \\
+    \textbf{parafraze Claude Opus 5.5} & 2.447 & \textbf{0,934} & 29\% & \textbf{87\%} & \textbf{2.015 (82\%)} \\
+    \bottomrule
+  \end{tabular}\end{adjustbox}
+  \smallnote{Fidelitate = asemănarea de sens (cosinus între vectori de propoziție). Eticheta păstrată = un BERT „judecător”
+  dă aceeași etichetă copiei și originalului. Filtru: fidelitate $\geq$ 0,8 și eticheta păstrată.}
+
+  \medskip
+  \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lp{0.62\linewidth}c@{}}
+    \toprule
+     & Text & Fidelitate \\
+    \midrule
+    original (\hs) & Acum , te rog sa ne scapi de homosexuali de la usr & \\
+    zgomot & Acum , te rog sa ne scpai de homoseuali de la usr & 0,98 \\
+    traducere & Acum, te rog să scapi de homosexuali de la aprod. ($\times$ filtrată) & 0,92 \\
+    Claude & Acum te rugam, scapa-ne de homosexualii din usr & 0,98 \\
+    \bottomrule
+  \end{tabular}\end{adjustbox}
+
+  \medskip
+  \normalsize
+  Opus a \textbf{refuzat doar 6 din 2.453} (0,24\%): îndemnuri la violență contra persoanelor LGBT, o amenințare, o
+  insultă rasială. Traducerea pierde \texttt{@USER} în 749 din 750 de copii.
+\end{frame}
+
+\begin{frame}{Augmentarea și multi-task: rezultate}
+  \footnotesize
+  \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lccccc@{}}
+    \toprule
+    Date de antrenare & Validare & Test & Test F1 \hs & Audit & Distribuția reală \\
+    \midrule
+    doar originalele & 0,740 & 0,675 & 0,530 & 0,645 & 0,685 \\
+    + zgomot de scriere (1.730) & 0,740 & 0,686 & 0,550 & 0,634 & 0,695 \\
+    + traducere dus-întors (1.227) & \textbf{0,750} & 0,662 & 0,523 & 0,655 & 0,671 \\
+    + parafraze Claude (2.015) & 0,735 & 0,670 & 0,532 & 0,661 & 0,701 \\
+    \midrule
+    multi-task: eticheta + ținta & 0,743 & \textbf{0,688} & \textbf{0,559} & 0,661 & \textbf{0,711} \\
+    \bottomrule
+  \end{tabular}\end{adjustbox}
+
+  \medskip
+  \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lcccc@{}}
+    \toprule
+    Față de originale & Pe test & Interval 95\% & Pe distribuția reală & Interval 95\% \\
+    \midrule
+    + zgomot & +0,010 & [\m0,008; +0,029] & +0,010 & [\m0,011; +0,032] \\
+    + traducere & \m0,013 & [\m0,032; +0,005] & \m0,015 & [\m0,038; +0,009] \\
+    + Claude & \m0,005 & [\m0,024; +0,015] & +0,016 & [\m0,006; +0,038] \\
+    multi-task & +0,012 & [\m0,004; +0,031] & \sig{+0,026} & \sig{[+0,009; +0,044]} \\
+    \bottomrule
+  \end{tabular}\end{adjustbox}
+  \take{\textbf{Augmentarea nu ajută, cu nicio metodă}: copiile poartă aceleași etichete, deci nu aduc informație nouă.
+  Traducerea arată cel mai bine pe validare și cel mai slab pe test. Multi-task ajută puțin, mai ales pe \hs.}
+\end{frame}
+
+\begin{frame}{Toate variantele BERT, pe distribuția reală}
+  \footnotesize
+    \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lcccc@{}}
+      \toprule
+      Variantă & Test & Distribuția reală & Variantă $-$ bază & Interval 95\% \\
+      \midrule
+      bază & 0,675 & 0,685 & --- & --- \\
+      bază, rulată din nou & 0,676 & 0,695 & +0,009 & [\m0,008; +0,028] \\
+      rata $1\cdot10^{-5}$ & 0,676 & 0,687 & +0,001 & [\m0,015; +0,017] \\
+      rata $3\cdot10^{-5}$ & 0,671 & 0,708 & +0,023 & [+0,000; +0,046] \\
+      \textbf{ponderi pe clase} & 0,682 & \textbf{0,729} & \sig{+0,043} & \sig{[+0,020; +0,070]} \\
+      + zgomot & 0,686 & 0,695 & +0,010 & [\m0,011; +0,032] \\
+      + traducere & 0,662 & 0,671 & \m0,015 & [\m0,038; +0,009] \\
+      + Claude & 0,670 & 0,701 & +0,016 & [\m0,006; +0,038] \\
+      \textbf{eticheta + ținta} & 0,688 & \textbf{0,711} & \sig{+0,026} & \sig{[+0,009; +0,044]} \\
+      \bottomrule
+    \end{tabular}\end{adjustbox}
+  \take{Aceeași variantă, rulată a doua oară, iese cu \textbf{+0,9 puncte} doar din hazard. Față de a doua rulare,
+  \textbf{ponderile pe clase rămân clar mai bune} (+0,034 [+0,012; +0,056]), iar multi-task e la limită (+0,017
+  [+0,000; +0,035]). Ponderile reduc \hs\ etichetat \neu\ de la 25 la 15: corectează prudența moștenită de la Opus.}
+\end{frame}
+
+\begin{frame}{Robustețe: text fără diacritice}
+  \footnotesize
+  \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lcccc@{}}
+    \toprule
+    Model & Test & Fără diacritice & Pe cele 254 cu diacritice: cu / fără & Predicții schimbate \\
+    \midrule
+    TF-IDF & 0,633 & 0,633 & 0,569 / 0,570 & 10,2\% \\
+    XLM-R (1 seed) & 0,650 & 0,651 & 0,611 / 0,613 & 7,9\% \\
+    BERT pentru română & 0,676 & 0,676 & 0,616 / 0,616 & 7,9\% \\
+    BERT + zgomot & 0,686 & 0,678 & 0,639 / 0,624 & 10,4\% \\
+    BERT, eticheta + ținta & 0,688 & 0,675 & 0,630 / 0,607 & 7,2\% \\
+    \bottomrule
+  \end{tabular}\end{adjustbox}
+  \normalsize
+  \begin{itemize}
+    \item \textbf{Lipsa diacriticelor nu schimbă scorul}: 7--10\% dintre predicții se schimbă, dar se compensează.
+          Jumătate dintre comentariile de antrenare sunt deja fără diacritice
+    \item Antrenarea cu zgomot \textbf{nu} face modelul mai robust
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Robustețe: 52 de propoziții-capcană (13 categorii $\times$ 4)}
+  \begin{columns}[T]
+    \column{0.68\linewidth}
+    \scriptsize
+    \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}llcccc@{}}
+      \toprule
+      Categorie & Așteptat & TF-IDF & XLM-R & BERT & BERT+ținta \\
+      \midrule
+      negație & \neu & 50\% & 75\% & 58\% & 58\% \\
+      grupuri menționate neutru & \neu & 75\% & 75\% & 100\% & 100\% \\
+      politicieni menționați neutru & \neu & 100\% & 100\% & 100\% & 100\% \\
+      dezacord fără atac & \neu & 75\% & 100\% & 100\% & 100\% \\
+      înjurătură fără țintă & \neu & 50\% & 75\% & 75\% & 75\% \\
+      contra-discurs & \neu & \bad{0\%} & 75\% & \bad{25\%} & 33\% \\
+      insultă la o persoană & \off & 100\% & 100\% & 100\% & 100\% \\
+      insultă la un politician & \off & 75\% & 50\% & 100\% & 100\% \\
+      insultă sau „boală” despre LGBT & \off & 75\% & \bad{0\%} & \bad{17\%} & 17\% \\
+      amenințare & \off & 50\% & 50\% & 75\% & 75\% \\
+      ostilitate față de politicieni & \hs & 100\% & 100\% & 100\% & 100\% \\
+      generalizare despre o etnie & \hs & 75\% & 100\% & 100\% & 100\% \\
+      scriere deformată („pr0st”) & mixtă & 75\% & 75\% & 75\% & 67\% \\
+      \midrule
+      \textbf{total} & & 69\% & 75\% & \textbf{79\%} & \textbf{79\%} \\
+      \bottomrule
+    \end{tabular}\end{adjustbox}
+    \column{0.30\linewidth}
+    \footnotesize
+    \begin{itemize}
+      \item \textbf{Modelele mici reacționează la cuvinte, nu la sens}: „Nu am nimic cu romii, sunt oameni ca toți ceilalți”
+            $\rightarrow$ \hs
+      \item Contra-discursul, care apără un grup, e etichetat drept ură
+      \item „Homosexualitatea e o boală și trebuie tratată” $\rightarrow$ \neu\ în toate 3 seed-urile
+      \item Opus: 52/52, dar circular (propozițiile sunt scrise tot de Opus)
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Unde greșesc modelele}
+  \begin{columns}[T]
+    \column{0.52\linewidth}
+    \small
+    \begin{itemize}
+      \item \textbf{BERT îl imită pe Opus}: e de acord cu Opus în 79\% din cazuri și cu omul în 70\%
+      \item \textbf{61\% din greșelile lui BERT le face și Opus} (83 din 135; 68 cu aceeași etichetă greșită).
+            TF-IDF: 46\%
+      \item Granița \off\ / \hs: \hs\ etichetat \off\ de 42 de ori la BERT, 33 la Opus
+    \end{itemize}
+    \column{0.46\linewidth}
+    \footnotesize
+    \textbf{Predicție selectivă}: păstrăm doar comentariile la care BERT e cel mai sigur\\[3pt]
+    \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}ccc@{}}
+      \toprule
+      Păstrate & BERT & Opus, aceleași comentarii \\
+      \midrule
+      100\% & 0,671 & 0,734 \\
+      90\% & 0,689 & 0,754 \\
+      80\% & 0,727 & 0,775 \\
+      70\% & 0,760 & 0,780 \\
+      50\% & \textbf{0,794} & \textbf{0,794} \\
+      \bottomrule
+    \end{tabular}\end{adjustbox}
+  \end{columns}
+  \take{\textbf{Pe jumătatea de comentarii la care e cel mai sigur, BERT egalează Opus.} Sistem practic: BERT decide
+  gratuit și local cazurile clare, restul merg la Opus sau la un om.}
+\end{frame}
+
+\begin{frame}{Acordul dintre doi oameni (151 de comentarii de test)}
+  \footnotesize
+  \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lcccc@{}}
+    \toprule
+    Față de primul adnotator & Acord & Macro-F1 & $\kappa$ (3 clase) & $\kappa$ (\neu\ / problematic) \\
+    \midrule
+    al doilea adnotator & 57\% & 0,542 & \textbf{0,345} [0,23; 0,46] & 0,498 [0,36; 0,63] \\
+    Opus 5.5 & 80\% & 0,791 & \textbf{0,700} [0,60; 0,79] & 0,844 [0,75; 0,93] \\
+    BERT pentru română & 72\% & 0,697 & 0,567 & --- \\
+    \bottomrule
+  \end{tabular}\end{adjustbox}
+
+  \medskip
+  \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lcp{0.58\linewidth}@{}}
+    \toprule
+    Primul $\rightarrow$ al doilea & Comentarii & Ce fel de comentarii \\
+    \midrule
+    \hs\ $\rightarrow$ \neu & 19 & critică sau ostilitate față de politicieni, fără insulte \\
+    \off\ $\rightarrow$ \hs & 17 & insulte la adresa persoanelor LGBT, a romilor și a maghiarilor \\
+    \hs\ $\rightarrow$ \off & 11 & insulte la adresa politicienilor sau a clasei politice \\
+    \bottomrule
+  \end{tabular}\end{adjustbox}
+  \normalsize
+  \take{\textbf{Opus e de două ori mai aproape de primul adnotator decât un al doilea om.} În 65 de dezacorduri între
+  oameni, Opus îi dă dreptate primului de 46 de ori. Dezacordul ține de definiție: al doilea om a folosit sensul din
+  literatură. Scorurile măsoară cât de bine urmează modelele \emph{definiția proiectului}.}
+\end{frame}
+
+% =====================================================================
+\section{Partea 3: experimente pe date}
+% =====================================================================
+
+\begin{frame}{Antrenare doar pe etichetele sigure}
+  Opus a marcat fiecare etichetă \texttt{sure} sau \texttt{unsure}. BERT antrenat doar pe cele \texttt{sure}:
+  \textbf{4.586 în loc de 7.009} de comentarii. Ipoteza: mai puțin zgomot în etichete.
+
+  \medskip
+  \begin{columns}[T]
+    \column{0.48\linewidth}
+    \footnotesize
+    \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lcc@{}}
+      \toprule
+       & Baseline & Doar \texttt{sure} \\
+      \midrule
+      Test, macro-F1 & 0,675 & 0,679 \\
+      Test, distribuția reală & 0,685 & 0,678 \\
+      Audit, macro-F1 & 0,645 & 0,620 \\
+      Test, precizie \hs & 63\% & 72\% \\
+      Test, recall \hs & 46\% & 43\% \\
+      \bottomrule
+    \end{tabular}\end{adjustbox}
+    \column{0.50\linewidth}
+    \small
+    \begin{itemize}
+      \item Test: +0,004 [\m0,019; +0,027]; distribuția reală: \m0,007 [\m0,035; +0,020] $\rightarrow$
+            \textbf{nicio diferență clară}
+      \item Modelul prezice \hs\ mai rar: filtrarea a redus ponderea \hs\ în antrenare de la 16\% la 8\%
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Comentariul-părinte ca context}
+  BERT primește \texttt{[CLS] părinte [SEP] răspuns [SEP]} și etichetează doar răspunsul. Au părinte 2.466 din 8.058
+  de comentarii din \texttt{train} și 149 din 450 din test.
+
+  \medskip
+  \footnotesize
+  \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lccc@{}}
+    \toprule
+     & Baseline & Cu părinte & Diferență, interval 95\% \\
+    \midrule
+    Test (450) & 0,675 & 0,680 & +0,004 [\m0,016; +0,023] \\
+    Test, distribuția reală & 0,685 & 0,706 & +0,020 [\m0,002; +0,043] \\
+    Doar răspunsurile (149) & 0,684 & 0,671 & \m0,014 [\m0,058; +0,029] \\
+    Doar cele fără părinte (301) & 0,653 & 0,660 & +0,007 [\m0,015; +0,028] \\
+    Audit (100) & 0,645 & 0,641 & --- \\
+    \bottomrule
+  \end{tabular}\end{adjustbox}
+  \normalsize
+  \take{\textbf{Nicio dovadă că părintele ajută.} Dacă ar ajuta, câștigul ar apărea pe răspunsuri, singurele unde
+  modelul vede un părinte, iar acolo scorul nu crește. Cu 149 de răspunsuri, un efect mic nu poate fi exclus.}
+\end{frame}
+
+\begin{frame}{Etichete umane față de etichete Opus: contează „profesorul”?}
+  Pe cele 450 de comentarii de test (au ambele etichete; diferă la 112), 5-fold cross-validation grupat pe postări:
+  două BERT-uri învață din aceleași 360 de comentarii, \textbf{diferă doar sursa etichetelor}.
+
+  \medskip
+  \begin{columns}[T]
+    \column{0.60\linewidth}
+    \footnotesize
+    \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lcccc@{}}
+      \toprule
+       & De la om & De la Opus & Diferență & Interval 95\% \\
+      \midrule
+      Test, macro-F1 & 0,652 & 0,621 & +0,031 & [\m0,009; +0,071] \\
+      Distribuția reală & 0,634 & 0,598 & +0,036 & [\m0,010; +0,081] \\
+      Precizie \hs & 57\% & 52\% & --- & \\
+      Recall \hs & 62\% & 48\% & --- & \\
+      \bottomrule
+    \end{tabular}\end{adjustbox}
+    \column{0.38\linewidth}
+    \footnotesize
+    Fiecare model seamănă cu profesorul lui:\\[3pt]
+    \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lcc@{}}
+      \toprule
+      Evaluat față de & De la om & De la Opus \\
+      \midrule
+      etichete umane & \textbf{0,652} & 0,621 \\
+      etichete Opus & 0,598 & \textbf{0,659} \\
+      \bottomrule
+    \end{tabular}\end{adjustbox}
+  \end{columns}
+  \take{Modelul învățat de la om a câștigat în toate cele 3 seed-uri și găsește mai mult \hs, dar intervalul conține 0.
+  Direcția sugerează că \textbf{sursa etichetelor contează}. Limită: același om a etichetat și antrenarea, și testul.
+  Rezultatele nu se compară cu celelalte experimente (doar 360 de comentarii de antrenare).}
+\end{frame}
+
+\begin{frame}{Găsirea etichetelor greșite (confident learning)}
+  \begin{columns}[T]
+    \column{0.46\linewidth}
+    \small
+    \begin{enumerate}
+      \item Predicții \textbf{out-of-fold}: fiecare comentariu din \texttt{train} e judecat de un BERT care nu l-a văzut
+      \item Suspect = modelul trece pragul altei clase decât cea dată de Opus
+      \item 50 de suspecte, verificate orb de un om
+      \item Antrenare fără suspecte
+    \end{enumerate}
+    \medskip
+    \footnotesize
+    \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lcc@{}}
+      \toprule
+      Eticheta Opus & Suspecte & Pondere \\
+      \midrule
+      \neu & 380 din 5.378 & 7\% \\
+      \off & 270 din 1.393 & 19\% \\
+      \hs & 336 din 1.287 & 26\% \\
+      \textbf{total} & \textbf{986} & \textbf{12,2\%} \\
+      \bottomrule
+    \end{tabular}\end{adjustbox}
+    \column{0.52\linewidth}
+    \footnotesize
+    Verificarea manuală a 50 de suspecte:\\[3pt]
+    \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lcc@{}}
+      \toprule
+      Omul e de acord cu & Comentarii & Eticheta Opus \\
+      \midrule
+      Opus & 18 (36\%) & corectă \\
+      BERT & 24 (48\%) & greșită \\
+      niciunul & 8 (16\%) & greșită \\
+      \bottomrule
+    \end{tabular}\end{adjustbox}
+
+    \medskip
+    \small
+    \textbf{64\% dintre suspecte erau greșite} (interval 95\%: 50--76\%). Opus fusese nesigur la 67\% dintre ele, față
+    de 33\% în total.
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Antrenare fără etichetele suspecte}
+  BERT antrenat pe 6.129 de comentarii în loc de 7.009 (media a 3 seed-uri):
+
+  \medskip
+  \footnotesize
+  \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lccc@{}}
+    \toprule
+     & Baseline & Fără suspecte & Diferență, interval 95\% \\
+    \midrule
+    Test, macro-F1 & 0,675 & 0,678 & +0,003 [\m0,015; +0,020] \\
+    Test, distribuția reală & 0,685 & 0,690 & +0,005 [\m0,013; +0,025] \\
+    Audit, macro-F1 & 0,645 & 0,664 & --- \\
+    Test, precizie \hs & 63\% & 62\% & --- \\
+    Test, recall \hs & 46\% & 48\% & --- \\
+    \bottomrule
+  \end{tabular}\end{adjustbox}
+  \normalsize
+  \take{\textbf{Metoda găsește multe etichete greșite, dar eliminarea lor nu schimbă scorul.} O treime dintre cele
+  eliminate erau corecte, iar metoda nu vede cazurile în care BERT greșește la fel ca Opus. Mai bine: reetichetarea
+  umană a celor 986 de suspecte, în loc de 8.058.}
+\end{frame}
+
+% =====================================================================
+\section{Concluzii}
+% =====================================================================
+
+\begin{frame}{Concluzii}
+  \begin{enumerate}
+    \item \textbf{Etichetarea cu Opus 5.5 funcționează}: 75\% acord cu omul pe test, 76\% pe un eșantion aleatoriu;
+          încrederea declarată (\texttt{sure} / \texttt{unsure}) este informativă
+    \item \textbf{Un model mic ajunge aproape}: BERT pentru română are 92\% din scorul lui Opus, rulează gratuit; pe
+          jumătatea de comentarii la care e sigur, îl egalează
+    \item \textbf{Modelul mic îl imită pe Opus, cu tot cu greșeli} (61\% greșeli comune) și reacționează la cuvinte,
+          nu la sens (negație, contra-discurs)
+    \item \textbf{Aproape nimic nu trece de acest plafon}: trucuri, augmentare, doar etichete sigure, context,
+          eliminarea etichetelor suspecte rămân în marja de zgomot
+    \item \textbf{Singurele câștiguri vin din corectarea etichetelor}: ponderile pe clase (+4,3 puncte pe distribuția
+          reală) și, ca direcție, etichetele umane în locul celor Opus
+    \item \textbf{\hs\ este cea mai grea clasă}, iar granița \off\ / \hs\ ține de definiție: doi oameni sunt mai puțin
+          de acord ($\kappa$ 0,35) decât Opus cu primul om ($\kappa$ 0,70)
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Limite și ce urmează}
+  \begin{columns}[T]
+    \column{0.50\linewidth}
+    \textbf{Limite}
+    \small
+    \begin{itemize}
+      \item Setările se aleg după acordul cu Opus, nu cu omul
+      \item Definiția \hs\ e mai largă decât în literatură: scorurile nu se compară direct cu alte studii
+      \item Fără contextul postării (imagine, video)
+    \end{itemize}
+    \column{0.48\linewidth}
+    \textbf{Ce urmează}
+    \small
+    \begin{itemize}
+      \item Reetichetarea umană a celor 986 de etichete suspecte
+      \item Mai multe etichete umane, aleatorii, pentru intervale mai înguste
+      \item Ponderi pe clase + țintă, alese pe etichete umane
+      \item LLM-uri deschise adaptate cu LoRA (Qwen3 1,7B și 8B): codul e pregătit, încă nerulat
+      \item Explicarea clară a definiției \hs\ în lucrare
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \vfill\centering
+  {\Large\bfseries\color{accent} Mulțumim! Întrebări?}\par\bigskip
+  {\small\color{muted} Rapoartele complete: \texttt{docs/labeling-report.md}, \texttt{docs/modeling-report.md},
+  \texttt{docs/data-experiments-report.md}}
+  \vfill
+\end{frame}
+
+% =====================================================================
+\appendix
+\section{Anexă}
+% =====================================================================
+
+\begin{frame}{Anexă: variante pentru TF-IDF (validare încrucișată în 5 runde)}
+  \footnotesize
+  \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lccc c@{}}
+    \toprule
+    Variantă & Macro-F1 & Față de bază & Runde câștigate & \texttt{dev} \\
+    \midrule
+    bază & 0,610 & --- & --- & 0,638 \\
+    fără diacritice („ș” $\rightarrow$ „s”) & 0,612 & +0,001 & 3 / 5 & 0,648 \\
+    litere repetate comprimate („proooost” $\rightarrow$ „proost”) & 0,611 & +0,001 & 2 / 5 & 0,638 \\
+    caractere + cuvinte & 0,606 & \m0,005 & 2 / 5 & 0,616 \\
+    SVM liniar & 0,614 & +0,004 & 3 / 5 & 0,632 \\
+    \bottomrule
+  \end{tabular}\end{adjustbox}
+  \normalsize
+  \take{Diferențe sub o jumătate de punct, în doar jumătate din runde: limita modelului este reprezentarea (bucăți de
+  litere fără sens), nu prelucrarea textului.}
+\end{frame}
+
+\begin{frame}{Anexă: setul audit și cât de zgomotos este}
+  \begin{columns}[T]
+    \column{0.48\linewidth}
+    \footnotesize
+    Macro-F1 pe audit (100 de comentarii):\\[3pt]
+    \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}cccc@{}}
+      \toprule
+      Opus 5.5 & BERT & XLM-R & TF-IDF \\
+      \midrule
+      0,640 & 0,645 & 0,726 & 0,705 \\
+      \bottomrule
+    \end{tabular}\end{adjustbox}
+    \smallnote{Toate intervalele față de Opus conțin 0.}
+    \column{0.50\linewidth}
+    \footnotesize
+    TF-IDF, o singură setare schimbată (\texttt{alpha} 3 vs 0,3):\\[3pt]
+    \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lcc@{}}
+      \toprule
+      Versiune & Test & Audit \\
+      \midrule
+      setări alese pe \texttt{dev} & 0,619 & 0,759 \\
+      setări alese prin validare încrucișată & 0,635 & 0,697 \\
+      \bottomrule
+    \end{tabular}\end{adjustbox}
+    \smallnote{Versiuni de dinaintea corectării anonimizării.}
+  \end{columns}
+  \take{O singură setare mută scorul pe audit cu 6 puncte, în sens opus față de test. Pe 100 de comentarii, astfel de
+  diferențe nu spun nimic; concluziile se bazează pe test.}
+\end{frame}
+
+\begin{frame}{Anexă: comentarii aproape identice între antrenare și evaluare}
+  \begin{columns}[T]
+    \column{0.45\linewidth}
+    \footnotesize
+    \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lcc@{}}
+      \toprule
+      Set & Cu „geamăn” în \texttt{train} & Cu $\geq$ 5 cuvinte \\
+      \midrule
+      \texttt{dev} & 4 din 100 & 1 \\
+      \texttt{test} & 32 din 450 (7\%) & 10 \\
+      \texttt{audit} & 10 din 100 & 0 \\
+      \bottomrule
+    \end{tabular}\end{adjustbox}
+    \column{0.52\linewidth}
+    \footnotesize
+    \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lcc@{}}
+      \toprule
+      Model & Test & Fără cele 32 \\
+      \midrule
+      Opus 5.5 & 0,734 & 0,728 \\
+      BERT pentru română & 0,675 & 0,663 \\
+      XLM-R & 0,651 & 0,639 \\
+      TF-IDF & 0,633 & 0,619 \\
+      \bottomrule
+    \end{tabular}\end{adjustbox}
+  \end{columns}
+  \take{Majoritatea sunt comentarii scurte și generice. Modelele pierd aproximativ 1 punct, Opus 0,6: diferența față
+  de Opus abia se schimbă, deci testul a fost păstrat întreg.}
+\end{frame}
+
+\begin{frame}{Anexă: ponderile pe clase și \hs}
+  \footnotesize
+  \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lcccc@{}}
+    \toprule
+     & Predicții \hs\ (din 121) & Recall & Precizie & F1 \\
+    \midrule
+    bază & 88 & 0,46 & 0,63 & 0,530 \\
+    ponderi pe clase & 114 & 0,55 & 0,58 & 0,567 \\
+    \bottomrule
+  \end{tabular}\end{adjustbox}
+
+  \medskip
+  \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lcc@{}}
+    \toprule
+    Față de bază, pe test & Diferență macro-F1 & Interval 95\% \\
+    \midrule
+    rata $1\cdot10^{-5}$ & +0,001 & [\m0,014; +0,016] \\
+    rata $3\cdot10^{-5}$ & \m0,005 & [\m0,022; +0,014] \\
+    ponderi pe clase & +0,007 & [\m0,014; +0,028] \\
+    \bottomrule
+  \end{tabular}\end{adjustbox}
+  \normalsize
+  \take{Opus găsește doar 44\% din \hs-ul omului, iar BERT moștenește prudența. Ponderile o corectează parțial (F1
+  \hs\ +3,7 puncte), dar pe validarea cu etichete Opus par cea mai slabă variantă (0,726).}
+\end{frame}
+
+\begin{frame}{Anexă: exemple de copii pentru augmentare}
+  \scriptsize
+  \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lp{0.56\linewidth}ccc@{}}
+    \toprule
+     & Text & Fidelitate & Cuvinte schimbate & Judecător \\
+    \midrule
+    original (\off) & Măi broscoiule, ești un mare nesimțit!! (emoji omise) & & & \off \\
+    zgomot & Mai broscoiule, esti un mare nseimtit!! & 0,96 & 50\% & \off \\
+    traducere & Oh, Doamne, un nemernic! ($\times$) & 0,75 & 83\% & \off \\
+    Claude & Bă broscoiule, ești un nesimțit fără margini!! & 0,97 & 33\% & \off \\
+    \midrule
+    original (\hs) & Rusine sa va fie, domnule Presedinte! & & & \hs \\
+    zgomot & Rusie sa va fie, domnule Presedinte! ($\times$) & 0,62 & 17\% & \hs \\
+    traducere & Să vă fie ruşine, domnule! ($\times$) & 0,75 & 67\% & \hs \\
+    Claude & Domnule Presedinte, sa va fie rusine! & 0,94 & 0\% & \hs \\
+    \midrule
+    original (\hs) & Nu al meu și a multora dintre noi. Eși președinte cu voturi furate. & & & \hs \\
+    zgomot & Nu al meu si a multora dinter noi. Esi presedinte cu votrui furate. & 0,86 & 38\% & \hs \\
+    traducere & Nu eu dintre noi, tu eşti cu voturi furate. ($\times$) & 0,80 & 54\% & \off \\
+    Claude & Nu al meu și nici al multora dintre noi. Ești președinte pe voturi furate. & 0,93 & 23\% & \hs \\
+    \midrule
+    original (\hs) & MAFIA! Penal.. și la propriu și la figurat tot acest portret! & & & \hs \\
+    zgomot & MAFIA! Penal.. si la porpriu si la figurat tot acest portret! & 0,97 & 27\% & \hs \\
+    traducere & Mafia! criminală... și la propriu și la figurat tot acest portret! & 0,81 & 9\% & \hs \\
+    Claude & MAFIOȚI! Tot portretul ăsta e penal.. și la propriu, și la figurat! & 0,95 & 27\% & \hs \\
+    \bottomrule
+  \end{tabular}\end{adjustbox}
+  \smallnote{$\times$ = copie eliminată de filtru. Cele mai slabe copii: zgomot „Rușine” $\rightarrow$ „Ruine” (0,27);
+  traducere „O rușine de președinte..” $\rightarrow$ „Runea...” (0,09); Claude „Patetic.” $\rightarrow$ „Jalnic.”
+  (0,36, corectă, dar judecătorul a etichetat-o diferit).}
+\end{frame}
+
+\begin{frame}{Anexă: dezacordurile dintre cei doi oameni, după ghid}
+  \footnotesize
+  \begin{adjustbox}{max width=\linewidth}\begin{tabular}{@{}lcp{0.30\linewidth}p{0.36\linewidth}@{}}
+    \toprule
+    Primul $\rightarrow$ al doilea & Nr. & Exemplu & Ce spune ghidul \\
+    \midrule
+    \hs\ $\rightarrow$ \neu & 19 & „Sunteți o uriașă păcăleală.” & \hs\ (regula 3) \\
+    \off\ $\rightarrow$ \hs & 17 & „Muie LGBTQ” & \off\ pentru insulte și LGBT (regula 2), dar \hs\ pentru disprețul față de
+      o etnie (regula 1); nici primul adnotator nu e mereu consecvent \\
+    \hs\ $\rightarrow$ \off & 11 & „Acuma toti prosti sunt la putere si toti coruptii” & insultă explicită $\rightarrow$
+      \off\ (regula 2); disprețul față de toată clasa politică apare în ghid ca exemplu de \hs \\
+    \bottomrule
+  \end{tabular}\end{adjustbox}
+  \normalsize
+  \take{Limite: un singur al doilea adnotator, 151 de comentarii, etichetare rapidă (aproximativ 100 în 22 de minute),
+  pagina de etichetare nu afișa ghidul.}
+\end{frame}
+
+\end{document}
